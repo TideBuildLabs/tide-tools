@@ -7,7 +7,7 @@ What happens to your exit price if you sell ten times as much? Compare four size
 Use Node.js 22 or newer.
 
 ```sh
-git clone https://github.com/tidebuildlabs-lang/tide-tools.git
+git clone https://github.com/TideBuildLabs/tide-tools.git
 cd tide-tools
 node cli.js exit_ladder 1000 60000 100
 node cli.js price_impact 60 117 2
@@ -59,6 +59,6 @@ Estimates exclude routing, token transfer fees, network fees and latency. They a
 
 ## Contribute
 
-Share a reproducible example with synthetic numbers in [Issues](https://github.com/tidebuildlabs-lang/tide-tools/issues). Remove wallet addresses, local paths and secrets. Useful contributions include additional test vectors, offline models and MCP interoperability reports.
+Share a reproducible example with synthetic numbers in [Issues](https://github.com/TideBuildLabs/tide-tools/issues). Remove wallet addresses, local paths and secrets. Useful contributions include additional test vectors, offline models and MCP interoperability reports.
 
 Licensed under [Apache-2.0](LICENSE).
