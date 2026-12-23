@@ -2,19 +2,29 @@
 
 # Tide Tools · Solana CLI and MCP server
 
-[Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.2.0/tide-tools-0.2.0.tgz) · [Download the MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.2.0/tide-tools.mcpb)
+[Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-0.3.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools.mcpb)
 
 What happens to your exit price if you sell ten times as much? Compare four sizes from a terminal or ask an MCP client to explain the difference. No wallet, account, API key or package installation required. Offline by default.
+
+## Solana token risk checker and exit quotes
+
+[Check a public mint in the browser](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) or use the CLI with Node.js 22+. The example queries one wrapped SOL. Replace the address and the final quantity to check your own size. Omit the quantity for one token.
+
+```sh
+npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-0.3.0.tgz tide-tools --online token_report So11111111111111111111111111111111111111112 1
+```
+
+Read the confirmed slot, supply, mint and freeze controls, reported Token-2022 extensions and selected warnings. The native wrapper has no conventional mint supply. Quantities use unscaled token units with up to nine decimals. Each request asks for an exact-input estimate in USDC (wrapped SOL for USDC input). The threshold assumes 0.5% slippage. No route means unknown proceeds. No warning does not establish safety. Holder concentration and wallet-specific restrictions are outside scope.
 
 ## Try the example
 
 Use Node.js 22 or newer. Run a single command with the GitHub release archive. The first run downloads the package.
 
 ```sh
-npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.2.0/tide-tools-0.2.0.tgz tide-tools exit_ladder 1000 60000 100
+npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-0.3.0.tgz tide-tools exit_ladder 1000 60000 100
 ```
 
-For a local installation, download the CLI archive and run `npm install -g --ignore-scripts ./tide-tools-0.2.0.tgz` from its folder. Then try `tide-tools --version`.
+For a local installation, download the CLI archive and run `npm install -g --ignore-scripts ./tide-tools-0.3.0.tgz` from its folder. Then try `tide-tools --version`.
 
 To run from source instead, use the commands below.
 
@@ -39,7 +49,9 @@ The pool fee assumption is 25 basis points. The model multiplies input after fee
 
 ## Connect an MCP client
 
-Open the downloaded `tide-tools.mcpb` file with a compatible desktop client. Review its permissions before installing. This extension exposes the two offline tools only. For manual configuration, clone the repository first.
+[Download the online MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-online.mcpb) for chain queries. Ask your assistant to call `token_report` with `{"mint":"So11111111111111111111111111111111111111112","size":"1"}` and separate on-chain controls from the routing estimate. To enable online mode manually, insert `"--online"` before `"mcp"` in the argument list below.
+
+For offline use, open the downloaded `tide-tools.mcpb` file with a compatible desktop client. Review its permissions before installing. This extension exposes the two offline tools only. For manual configuration, clone the repository first.
 
 Replace the example path with the absolute path to your local checkout. The server uses newline-delimited JSON-RPC over stdio. No web server is started.
 
@@ -64,12 +76,13 @@ node cli.js --online mint_flags So11111111111111111111111111111111111111112
 node cli.js --online mcp
 ```
 
-Online mode adds two tools. It sends public account addresses to the Solana public mainnet RPC, which sees the network source. Results can be reused for ten seconds per process. A rate limit stops requests until cooldown. Use offline mode if network disclosure is unacceptable.
+Online mode adds three tools. PublicNode receives Solana account addresses. For token reports, Raydium and, on failure, Jupiter receive the mint and quantity. Providers see the network source. Results can be reused for ten seconds per process. A rate limit stops requests until cooldown. Use offline mode if network disclosure is unacceptable.
 
+- `token_report` requests a fresh route separately from the cached mint read. Observation times may differ.
 - `sol_depth` samples the two Raydium SOL/USDC vaults at one confirmed slot. Gross balances may include fees and pending settlement.
 - `mint_flags` reports whether mint or freeze authority is present. It does not audit Token-2022 extensions, transfer rules, holder concentration or sale restrictions.
 
-Estimates exclude routing, token transfer fees, network fees and latency. They are neither executable quotes nor evidence that a token is safe to sell. Never supply a seed phrase or private key. The tools cannot sign or broadcast transactions.
+Offline estimates exclude routing. Live quotes can change and may omit transfer fees, network costs or latency. They are neither executable quotes nor evidence that a token is safe to sell. Never supply a seed phrase or private key. The tools cannot sign or broadcast transactions.
 
 ## Roadmap
 

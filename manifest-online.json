@@ -1,0 +1,52 @@
+{
+  "manifest_version": "0.3",
+  "name": "tide-tools-online",
+  "display_name": "Tide Tools \u00b7 Online",
+  "version": "0.3.0",
+  "author": {
+    "name": "Tide Build Labs",
+    "url": "https://github.com/TideBuildLabs"
+  },
+  "description": "Read-only Solana analysis. Sends public addresses to PublicNode and quote requests with mint and quantity to Raydium and possibly Jupiter.",
+  "homepage": "https://tidebuildlabs.github.io/tide-tools/",
+  "license": "Apache-2.0",
+  "server": {
+    "type": "node",
+    "entry_point": "cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/cli.js",
+        "--online",
+        "mcp"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "exit_ladder",
+      "description": "Compare four hypothetical order sizes in a constant product pool."
+    },
+    {
+      "name": "price_impact",
+      "description": "Measure the gap between a reference value and actual proceeds."
+    },
+    {
+      "name": "token_report",
+      "description": "Check mint controls and request a size-specific exit estimate."
+    },
+    {
+      "name": "sol_depth",
+      "description": "Model the SOL/USDC vault balances."
+    },
+    {
+      "name": "mint_flags",
+      "description": "Check mint and freeze authority."
+    }
+  ],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  }
+}

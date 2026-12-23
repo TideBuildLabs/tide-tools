@@ -69,12 +69,21 @@ else if (cmd === "mcp") {
   console.log(
     "Usage: tide-tools [--online] mcp | command args\n" +
       tools
-        .map((t) => t.name + " " + t.inputSchema.required.join(" "))
+        .map(
+          (t) =>
+            t.name +
+            " " +
+            t.inputSchema.required.join(" ") +
+            (t.name === "token_report" ? " [size]" : ""),
+        )
         .join("\n"),
   );
 } else {
   try {
-    const names = tools.find((t) => t.name === cmd)?.inputSchema.required;
+    const names =
+      online && cmd === "token_report" && args.length === 2
+        ? ["mint", "size"]
+        : tools.find((t) => t.name === cmd)?.inputSchema.required;
     if (!names || names.length !== args.length)
       throw Error("Invalid command or arguments. Try --help.");
     print(

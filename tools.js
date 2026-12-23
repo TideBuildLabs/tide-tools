@@ -1,13 +1,9 @@
 import { check, amount, scale, units, dec, ladder } from "./docs/model.js";
-const endpoint = "https://api.mainnet-beta.solana.com";
-const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-const sol = "So11111111111111111111111111111111111111112";
+import { accounts, legacy, token22, usdc, sol, report } from "./docs/report.js";
 const vaults = [
   "DQyrAcCrDXQ7NeoqGgDCZwBvWDcYmFCjSb9JtteuvPpz",
   "HLmqeL62xR1QoZ1HKKbXRrdN1p3phKpxRMb2VVopvBBz",
 ];
-const legacy = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-const token22 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 const schema = (properties) => ({
   type: "object",
   properties,
@@ -29,6 +25,17 @@ export function catalog(online = false) {
     ...(online
       ? [
           [
+            "token_report",
+            "Check Solana mint controls, supply and Token-2022 extensions via PublicNode. Request a Raydium exit estimate with Jupiter fallback. Sends mint and size externally. No execution.",
+            {
+              mint: {
+                type: "string",
+                pattern: "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+              },
+              size: amount,
+            },
+          ],
+          [
             "sol_depth",
             "Read the two SOL/USDC vault balances at a confirmed Solana slot and model a sale sized in SOL.",
             { size: amount },
@@ -48,55 +55,19 @@ export function catalog(online = false) {
   ].map(([name, description, properties]) => ({
     name,
     description,
-    inputSchema: schema(properties),
+    inputSchema:
+      name === "token_report"
+        ? { ...schema(properties), required: ["mint"] }
+        : schema(properties),
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
-      openWorldHint: name === "sol_depth" || name === "mint_flags",
+      openWorldHint:
+        name === "token_report" ||
+        name === "sol_depth" ||
+        name === "mint_flags",
     },
   }));
-}
-const cache = new Map();
-let blocked = 0;
-async function accounts(keys) {
-  const key = keys.join(",");
-  const old = cache.get(key);
-  if (old?.expires > Date.now()) return old.value;
-  check(Date.now() >= blocked, "RPC cooling down");
-  const value = (async () => {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      redirect: "error",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(9000),
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "getMultipleAccounts",
-        params: [keys, { encoding: "jsonParsed", commitment: "confirmed" }],
-      }),
-    });
-    if (response.status === 429)
-      blocked =
-        Date.now() +
-        Math.max(30, Number(response.headers.get("retry-after")) || 0) * 1000;
-    check(response.ok, "RPC unavailable");
-    const { result } = await response.json();
-    check(
-      Number.isSafeInteger(result?.context?.slot) &&
-        result.value?.length === keys.length,
-      "Missing RPC data",
-    );
-    return result;
-  })();
-  if (cache.size >= 64) cache.delete(cache.keys().next().value);
-  cache.set(key, { value, expires: Date.now() + 10000 });
-  try {
-    return await value;
-  } catch {
-    cache.delete(key);
-    throw Error("RPC unavailable or rate limited");
-  }
 }
 export async function run(name, args, online = false) {
   const t = catalog(online).find((x) => x.name === name);
@@ -105,14 +76,18 @@ export async function run(name, args, online = false) {
       args &&
       typeof args === "object" &&
       !Array.isArray(args) &&
-      Object.keys(args).length === t.inputSchema.required.length,
+      Object.keys(args).every((k) =>
+        Object.hasOwn(t.inputSchema.properties, k),
+      ),
   );
   for (const [k, v] of Object.entries(t.inputSchema.properties))
-    check(
-      Object.hasOwn(args, k) &&
-        typeof args[k] === "string" &&
-        new RegExp(v.pattern).test(args[k]),
-    );
+    if (t.inputSchema.required.includes(k) || Object.hasOwn(args, k))
+      check(
+        Object.hasOwn(args, k) &&
+          typeof args[k] === "string" &&
+          new RegExp(v.pattern).test(args[k]),
+      );
+  if (name === "token_report") return report(args.mint, args.size);
   if (name === "exit_ladder")
     return ladder(units(args.base), units(args.quote), units(args.size));
   if (name === "price_impact") {

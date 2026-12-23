@@ -80,7 +80,7 @@ test("online mode uses fixed read-only RPC and reuses fresh data", async (t) => 
   let calls = 0;
   global.fetch = async (url, opts) => {
     calls++;
-    assert.equal(url, "https://api.mainnet-beta.solana.com");
+    assert.equal(url, "https://solana-rpc.publicnode.com");
     const { method, params } = JSON.parse(opts.body);
     assert.equal(method, "getMultipleAccounts");
     const owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -157,4 +157,138 @@ test("offline extension exposes only the two local calculators and matches the p
     pkg.version,
   );
   assert.ok(pkg.files.includes("docs/model.js"));
+});
+test("online manifest matches optional-size report and offline mode refuses network", async () => {
+  const { readFileSync } = await import("node:fs");
+  const m = JSON.parse(readFileSync("manifest-online.json"));
+  assert.deepEqual(
+    m.tools.map((t) => t.name),
+    catalog(true).map((t) => t.name),
+  );
+  assert.equal(m.version, JSON.parse(readFileSync("package.json")).version);
+  assert.deepEqual(m.server.mcp_config.args, [
+    "${__dirname}/cli.js",
+    "--online",
+    "mcp",
+  ]);
+  assert.deepEqual(
+    catalog(true).find((t) => t.name === "token_report").inputSchema.required,
+    ["mint"],
+  );
+  await assert.rejects(
+    run("token_report", {
+      mint: "So11111111111111111111111111111111111111112",
+    }),
+  );
+});
+test("mint checks, exact amounts, quote validation and fallback", async (t) => {
+  const { legacy, usdc, sol } = await import("./docs/report.js");
+  const original = global.fetch;
+  t.after(() => (global.fetch = original));
+  let calls = 0;
+  global.fetch = async (url, opts) => {
+    calls++;
+    if (opts.body)
+      return Response.json({
+        result: {
+          context: { slot: 42 },
+          value: [
+            {
+              owner: legacy,
+              data: {
+                parsed: {
+                  type: "mint",
+                  info: {
+                    isInitialized: true,
+                    decimals: 6,
+                    supply: "18000000000000000000",
+                    mintAuthority: sol,
+                    freezeAuthority: null,
+                  },
+                },
+              },
+            },
+          ],
+        },
+      });
+    const u = new URL(url);
+    const q = {
+      inputMint: usdc,
+      outputMint: sol,
+      otherAmountThreshold: "9900000",
+      routePlan: [{}],
+    };
+    if (u.hostname === "transaction-v1.raydium.io")
+      return Response.json({
+        success: true,
+        data: { ...q, inputAmount: "99", outputAmount: "10000000" },
+      });
+    return Response.json({
+      ...q,
+      inAmount: u.searchParams.get("amount"),
+      outAmount: "10000000",
+      swapMode: "ExactIn",
+    });
+  };
+  const request = (args) => run("token_report", { mint: usdc, ...args }, true);
+  await assert.rejects(request({ mint: "1".repeat(44) }));
+  await assert.rejects(request({ size: "0" }));
+  await assert.rejects(request({ url: "bad" }));
+  assert.equal(calls, 0);
+  const a = await request({});
+  assert.equal(a.size, "1");
+  assert.equal(a.exit.provider, "Jupiter");
+  assert.equal(a.exit.estimated, "0.01");
+  assert.equal(a.supply, "18000000000000");
+  assert.equal(a.mintAuthority, true);
+  await assert.rejects(request({ size: "0.0000001" }));
+  assert.equal(
+    (await request({ size: "18000000000001" })).exit.status,
+    "skipped",
+  );
+  assert.equal(calls, 3);
+  global.fetch = async () => Response.json({}, { status: 503 });
+  const partial = await request({ size: "0.5" });
+  assert.equal(partial.exit.status, "unavailable");
+  assert.equal(partial.slot, 42);
+  assert.equal(partial.exit.estimated, undefined);
+});
+test("Token-2022 restrictions prevent a misleading quote", async (t) => {
+  const original = global.fetch;
+  t.after(() => (global.fetch = original));
+  const { token22 } = await import("./docs/report.js");
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    return Response.json({
+      result: {
+        context: { slot: 12 },
+        value: [
+          {
+            owner: token22,
+            data: {
+              parsed: {
+                type: "mint",
+                info: {
+                  decimals: 0,
+                  isInitialized: true,
+                  supply: "100",
+                  mintAuthority: null,
+                  freezeAuthority: null,
+                  extensions: [
+                    { extension: "nonTransferable" },
+                    { extension: "transferHook" },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+      },
+    });
+  };
+  const r = await run("token_report", { mint: token22 }, true);
+  assert.equal(r.exit.status, "skipped");
+  assert.equal(r.flags.length, 2);
+  assert.equal(calls, 1);
 });

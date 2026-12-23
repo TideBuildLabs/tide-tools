@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "tide-tools",
   "display_name": "Tide Tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Tide Build Labs",
     "url": "https://github.com/TideBuildLabs"
@@ -13,7 +13,13 @@
   "server": {
     "type": "node",
     "entry_point": "cli.js",
-    "mcp_config": { "command": "node", "args": ["${__dirname}/cli.js", "mcp"] }
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/cli.js",
+        "mcp"
+      ]
+    }
   },
   "tools": [
     {
@@ -25,5 +31,9 @@
       "description": "Measure the gap between a reference value and actual proceeds."
     }
   ],
-  "compatibility": { "runtimes": { "node": ">=22.0.0" } }
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  }
 }
