@@ -1,0 +1,137 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { catalog, run } from "./tools.js";
+test("offline ladder, impact, dust and validation", async () => {
+  const input = { base: "1000", quote: "60000", size: "100" };
+  const d = await run("exit_ladder", input);
+  assert.deepEqual(
+    d.rows.map((x) => x.lossBps),
+    [123, 267, 498, 929],
+  );
+  assert.equal(
+    (await run("exit_ladder", { ...input, size: "0.000000001" })).rows[0]
+      .unknown,
+    true,
+  );
+  assert.equal(
+    (await run("price_impact", { reference: "60", size: "2", received: "117" }))
+      .shortfallBps,
+    "250",
+  );
+  for (const size of ["0", "1e9", "-1", 1, "1.0000000001"])
+    await assert.rejects(run("exit_ladder", { ...input, size }));
+  await assert.rejects(run("exit_ladder", { ...input, extra: true }));
+  await assert.rejects(run("mint_flags", { mint: "bad" }));
+  assert.equal(catalog().length, 2);
+});
+test("stdio handshake and invocation including invalid requests", () => {
+  const messages = [
+    { id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } },
+    { method: "notifications/initialized" },
+    { id: 2, method: "tools/list" },
+    {
+      id: 3,
+      method: "tools/call",
+      params: {
+        name: "exit_ladder",
+        arguments: { base: "1000", quote: "60000", size: "100" },
+      },
+    },
+    {
+      id: 4,
+      method: "tools/call",
+      params: { name: "sol_depth", arguments: { size: "1" } },
+    },
+    {
+      id: 5,
+      method: "tools/call",
+      params: { name: "exit_ladder", arguments: {} },
+    },
+  ];
+  const input =
+    messages.map((m) => JSON.stringify({ jsonrpc: "2.0", ...m })).join("\n") +
+    "\n";
+  const p = spawnSync(process.execPath, ["cli.js", "mcp"], {
+    input,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(p.status, 0);
+  const lines = p.stdout
+    .trim()
+    .split("\n")
+    .map((x) => JSON.parse(x));
+  assert.deepEqual(
+    lines.map((x) => x.id),
+    [1, 2, 3, 4, 5],
+  );
+  assert.equal(lines[0].result.protocolVersion, "2025-06-18");
+  assert.equal(lines[1].result.tools.length, 2);
+  assert.equal(JSON.parse(lines[2].result.content[0].text).rows.length, 4);
+  assert.equal(lines[3].error.code, -32602);
+  assert.equal(lines[4].result.isError, true);
+});
+test("online mode uses fixed read-only RPC and reuses fresh data", async (t) => {
+  const original = global.fetch;
+  t.after(() => {
+    global.fetch = original;
+  });
+  let calls = 0;
+  global.fetch = async (url, opts) => {
+    calls++;
+    assert.equal(url, "https://api.mainnet-beta.solana.com");
+    const { method, params } = JSON.parse(opts.body);
+    assert.equal(method, "getMultipleAccounts");
+    const owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+    const value =
+      params[0].length === 1
+        ? [
+            {
+              owner,
+              data: {
+                parsed: {
+                  type: "mint",
+                  info: {
+                    isInitialized: true,
+                    mintAuthority: null,
+                    freezeAuthority: "enabled",
+                  },
+                },
+              },
+            },
+          ]
+        : [
+            "So11111111111111111111111111111111111111112",
+            "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          ].map((mint, i) => ({
+            owner,
+            data: {
+              parsed: {
+                type: "account",
+                info: {
+                  state: "initialized",
+                  mint,
+                  tokenAmount: {
+                    amount: i ? "60000000000" : "1000000000000",
+                    decimals: i ? 6 : 9,
+                  },
+                },
+              },
+            },
+          }));
+    return Response.json({ result: { context: { slot: 100 }, value } });
+  };
+  const m = await run(
+    "mint_flags",
+    { mint: "So11111111111111111111111111111111111111112" },
+    true,
+  );
+  assert.equal(m.freezeAuthority, true);
+  assert.equal(m.mintAuthority, false);
+  const results = await Promise.all(
+    ["1", "2"].map((size) => run("sol_depth", { size }, true)),
+  );
+  assert.equal(results[0].usdc, "60000.000000000");
+  assert.equal(calls, 2);
+});

@@ -1,0 +1,64 @@
+# Tide Tools · Solana CLI and MCP server
+
+What happens to your exit price if you sell ten times as much? Compare four sizes from a terminal or ask an MCP client to explain the difference. No wallet, account, API key or package installation required. Offline by default.
+
+## Try the example
+
+Use Node.js 22 or newer.
+
+```sh
+git clone https://github.com/tidebuildlabs-lang/tide-tools.git
+cd tide-tools
+node cli.js exit_ladder 1000 60000 100
+node cli.js price_impact 60 117 2
+node --test
+```
+
+For a hypothetical constant product pool holding 1,000 base and 60,000 quote units, a 100-unit position is worth 6,000 at the initial spot price. The model sells each size independently.
+
+| Size | Sold | Quote units received | Shortfall vs spot |
+| --- | ---: | ---: | ---: |
+| 10% | 10 | 592.59 | 123 bps |
+| 25% | 25 | 1,459.85 | 267 bps |
+| 50% | 50 | 2,850.34 | 498 bps |
+| 100% | 100 | 5,442.15 | 929 bps |
+
+The pool fee assumption is 25 basis points. The model multiplies input after fees by the quote reserve, then divides by base reserve plus input after fees. It rounds down at nine decimals and truncates basis points. The second command compares 117 received for two units with a reference price of 60. It reports 250 basis points of shortfall.
+
+## Connect an MCP client
+
+Replace the example path with the absolute path to your local checkout. The server uses newline-delimited JSON-RPC over stdio. No web server is started.
+
+```json
+{
+  "mcpServers": {
+    "tide": {
+      "command": "node",
+      "args": ["/path/to/tide-tools/cli.js", "mcp"]
+    }
+  }
+}
+```
+
+Try asking your assistant to use `exit_ladder` with base "1000", quote "60000" and size "100", then explain why the last row loses more. Tool arguments are decimal strings. An MCP client may transmit tool inputs and results to its AI provider.
+
+## Optional read-only Solana tools
+
+```sh
+node cli.js --online sol_depth 1
+node cli.js --online mint_flags So11111111111111111111111111111111111111112
+node cli.js --online mcp
+```
+
+Online mode adds two tools. It sends public account addresses to the Solana public mainnet RPC, which sees the network source. Results can be reused for ten seconds per process. A rate limit stops requests until cooldown. Use offline mode if network disclosure is unacceptable.
+
+- `sol_depth` samples the two Raydium SOL/USDC vaults at one confirmed slot. Gross balances may include fees and pending settlement.
+- `mint_flags` reports whether mint or freeze authority is present. It does not audit Token-2022 extensions, transfer rules, holder concentration or sale restrictions.
+
+Estimates exclude routing, token transfer fees, network fees and latency. They are neither executable quotes nor evidence that a token is safe to sell. Never supply a seed phrase or private key. The tools cannot sign or broadcast transactions.
+
+## Contribute
+
+Share a reproducible example with synthetic numbers in [Issues](https://github.com/tidebuildlabs-lang/tide-tools/issues). Remove wallet addresses, local paths and secrets. Useful contributions include additional test vectors, offline models and MCP interoperability reports.
+
+Licensed under [Apache-2.0](LICENSE).
