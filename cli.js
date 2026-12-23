@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import pkg from "./package.json" with { type: "json" };
 import { catalog, run } from "./tools.js";
 import { createInterface } from "node:readline";
 const argv = process.argv.slice(2);
@@ -31,7 +32,7 @@ async function rpc(m) {
         ? v
         : "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "tide-tools", version: "0.1.0" },
+      serverInfo: { name: "tide-tools", version: pkg.version },
     });
   }
   if (m.method === "ping") return send({});
@@ -47,7 +48,8 @@ async function rpc(m) {
     send({ isError: true, content: [{ type: "text", text: e.message }] });
   }
 }
-if (cmd === "mcp") {
+if (cmd === "--version") console.log(pkg.version);
+else if (cmd === "mcp") {
   for await (const line of createInterface({
     input: process.stdin,
     crlfDelay: Infinity,

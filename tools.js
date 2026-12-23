@@ -1,3 +1,4 @@
+import { check, amount, scale, units, dec, ladder } from "./docs/model.js";
 const endpoint = "https://api.mainnet-beta.solana.com";
 const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const sol = "So11111111111111111111111111111111111111112";
@@ -7,14 +8,6 @@ const vaults = [
 ];
 const legacy = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const token22 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
-const check = (condition, msg = "Invalid input") => {
-  if (!condition) throw Error(msg);
-};
-const amount = {
-  type: "string",
-  pattern: "^[0-9]{1,18}([.][0-9]{1,9})?$",
-  description: "Positive decimal, up to nine fractional digits",
-};
 const schema = (properties) => ({
   type: "object",
   properties,
@@ -62,35 +55,6 @@ export function catalog(online = false) {
       openWorldHint: name === "sol_depth" || name === "mint_flags",
     },
   }));
-}
-const scale = 1000000000n;
-function units(x) {
-  check(typeof x === "string" && new RegExp(amount.pattern).test(x));
-  const [a, b = ""] = x.split(".");
-  const n = BigInt(a) * scale + BigInt(b.padEnd(9, "0"));
-  check(n > 0n);
-  return n;
-}
-function dec(n) {
-  return String(n / scale) + "." + String(n % scale).padStart(9, "0");
-}
-function ladder(x, y, n) {
-  return {
-    model:
-      "constant product, 25 bps pool fee, no routing, transfer fees or gas",
-    rows: [10, 25, 50, 100].map((pct) => {
-      const sold = (n * BigInt(pct)) / 100n;
-      const paid = (sold * 9975n) / 10000n;
-      const out = (paid * y) / (x + paid);
-      if (!out) return { pct, unknown: true };
-      return {
-        pct,
-        sold: dec(sold),
-        received: dec(out),
-        lossBps: Number(((sold * y - out * x) * 10000n) / (sold * y)),
-      };
-    }),
-  };
 }
 const cache = new Map();
 let blocked = 0;

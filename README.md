@@ -1,10 +1,22 @@
+<img src="docs/tide.svg" width="56" alt="Tide Tools wave logo">
+
 # Tide Tools · Solana CLI and MCP server
+
+[Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.2.0/tide-tools-0.2.0.tgz) · [Download the MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.2.0/tide-tools.mcpb)
 
 What happens to your exit price if you sell ten times as much? Compare four sizes from a terminal or ask an MCP client to explain the difference. No wallet, account, API key or package installation required. Offline by default.
 
 ## Try the example
 
-Use Node.js 22 or newer.
+Use Node.js 22 or newer. Run a single command with the GitHub release archive. The first run downloads the package.
+
+```sh
+npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.2.0/tide-tools-0.2.0.tgz tide-tools exit_ladder 1000 60000 100
+```
+
+For a local installation, download the CLI archive and run `npm install -g --ignore-scripts ./tide-tools-0.2.0.tgz` from its folder. Then try `tide-tools --version`.
+
+To run from source instead, use the commands below.
 
 ```sh
 git clone https://github.com/TideBuildLabs/tide-tools.git
@@ -26,6 +38,8 @@ For a hypothetical constant product pool holding 1,000 base and 60,000 quote uni
 The pool fee assumption is 25 basis points. The model multiplies input after fees by the quote reserve, then divides by base reserve plus input after fees. It rounds down at nine decimals and truncates basis points. The second command compares 117 received for two units with a reference price of 60. It reports 250 basis points of shortfall.
 
 ## Connect an MCP client
+
+Open the downloaded `tide-tools.mcpb` file with a compatible desktop client. Review its permissions before installing. This extension exposes the two offline tools only. For manual configuration, clone the repository first.
 
 Replace the example path with the absolute path to your local checkout. The server uses newline-delimited JSON-RPC over stdio. No web server is started.
 
@@ -56,6 +70,12 @@ Online mode adds two tools. It sends public account addresses to the Solana publ
 - `mint_flags` reports whether mint or freeze authority is present. It does not audit Token-2022 extensions, transfer rules, holder concentration or sale restrictions.
 
 Estimates exclude routing, token transfer fees, network fees and latency. They are neither executable quotes nor evidence that a token is safe to sell. Never supply a seed phrase or private key. The tools cannot sign or broadcast transactions.
+
+## Roadmap
+
+- Add examples comparing price shortfall across pool depths.
+- Collect compatibility reports for desktop MCP clients and terminal environments.
+- Explore CSV import for local, reproducible scenario comparisons.
 
 ## Contribute
 

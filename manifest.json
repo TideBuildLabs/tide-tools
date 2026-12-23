@@ -1,0 +1,29 @@
+{
+  "manifest_version": "0.3",
+  "name": "tide-tools",
+  "display_name": "Tide Tools",
+  "version": "0.2.0",
+  "author": {
+    "name": "Tide Build Labs",
+    "url": "https://github.com/TideBuildLabs"
+  },
+  "description": "Compare hypothetical exit sizes and measure price shortfall locally. No wallet or API key required.",
+  "homepage": "https://tidebuildlabs.github.io/tide-tools/",
+  "license": "Apache-2.0",
+  "server": {
+    "type": "node",
+    "entry_point": "cli.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/cli.js", "mcp"] }
+  },
+  "tools": [
+    {
+      "name": "exit_ladder",
+      "description": "Compare four hypothetical order sizes in a constant product pool."
+    },
+    {
+      "name": "price_impact",
+      "description": "Measure the gap between a reference value and actual proceeds."
+    }
+  ],
+  "compatibility": { "runtimes": { "node": ">=22.0.0" } }
+}

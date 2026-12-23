@@ -1,11 +1,27 @@
 {
   "name": "tide-tools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Read-only Solana research tools for terminals and MCP clients",
   "license": "Apache-2.0",
   "type": "module",
-  "bin": {"tide-tools": "cli.js"},
-  "engines": {"node": ">=22"},
-  "scripts": {"test":"node --test"}
+  "bin": {
+    "tide-tools": "cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "cli.js",
+    "tools.js",
+    "docs/model.js"
+  ],
+  "homepage": "https://tidebuildlabs.github.io/tide-tools/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TideBuildLabs/tide-tools.git"
+  }
 }

@@ -135,3 +135,26 @@ test("online mode uses fixed read-only RPC and reuses fresh data", async (t) => 
   assert.equal(results[0].usdc, "60000.000000000");
   assert.equal(calls, 2);
 });
+
+test("offline extension exposes only the two local calculators and matches the package", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (p) => JSON.parse(readFileSync(p, "utf8"));
+  const manifest = read("manifest.json");
+  const pkg = read("package.json");
+  assert.equal(manifest.version, pkg.version);
+  assert.deepEqual(
+    manifest.tools.map((t) => t.name),
+    catalog(false).map((t) => t.name),
+  );
+  assert.deepEqual(manifest.server.mcp_config.args, [
+    "${__dirname}/cli.js",
+    "mcp",
+  ]);
+  assert.equal(
+    spawnSync(process.execPath, ["cli.js", "--version"], {
+      encoding: "utf8",
+    }).stdout.trim(),
+    pkg.version,
+  );
+  assert.ok(pkg.files.includes("docs/model.js"));
+});
