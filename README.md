@@ -2,7 +2,7 @@
 
 # Tide Tools · Solana CLI and MCP server
 
-[Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-0.3.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools.mcpb)
+[Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools.mcpb)
 
 What happens to your exit price if you sell ten times as much? Compare four sizes from a terminal or ask an MCP client to explain the difference. No wallet, account, API key or package installation required. Offline by default.
 
@@ -11,20 +11,30 @@ What happens to your exit price if you sell ten times as much? Compare four size
 [Check a public mint in the browser](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) or use the CLI with Node.js 22+. The example queries one wrapped SOL. Replace the address and the final quantity to check your own size. Omit the quantity for one token.
 
 ```sh
-npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-0.3.0.tgz tide-tools --online token_report So11111111111111111111111111111111111111112 1
+npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz tide-tools --online token_report So11111111111111111111111111111111111111112 1
 ```
 
-Read the confirmed slot, supply, mint and freeze controls, reported Token-2022 extensions and selected warnings. The native wrapper has no conventional mint supply. Quantities use unscaled token units with up to nine decimals. Each request asks for an exact-input estimate in USDC (wrapped SOL for USDC input). The threshold assumes 0.5% slippage. No route means unknown proceeds. No warning does not establish safety. Holder concentration and wallet-specific restrictions are outside scope.
+Read the confirmed slot, supply, mint and freeze controls, reported Token-2022 extensions and selected warnings. The native wrapper has no conventional mint supply. Quantities use unscaled token units with up to nine decimals. Each request asks for an exact-input estimate in USDC (wrapped SOL for USDC input). The threshold assumes 0.5% slippage. No route means unknown proceeds. No warning does not establish safety. The sample can include vaults and exchanges. Wallet-specific restrictions are outside scope.
+
+## Compare position size and holder concentration
+
+[Explore JUP holder concentration](https://tidebuildlabs.github.io/tide-tools/jup-report.html) · [Read USDC freeze controls](https://tidebuildlabs.github.io/tide-tools/usdc-report.html) · [Compare wrapped SOL exits](https://tidebuildlabs.github.io/tide-tools/wsol-report.html)
+
+- `ladder` requests 10%, 25%, 50% and 100% separately. Amounts round down in atomic units. The full estimate stays in `exit`. For example, if selling 10 units returns 20 and 100 returns 192, the small-sale reference is 200 and the gap is 8. Quotes may use different routes and times.
+- `risk.holders` rechecks up to eight RugCheck candidate accounts and mint supply in a single confirmed RPC read. Groups reflect token-account owners and shared active delegates. They cannot identify a common person or establish global rankings.
+- `risk.creator` and `indexedOtherMints` are index leads. When possible, the tool checks three recent signatures for transactions the candidate signed that also initialized another mint. A co-signature does not prove authorship. Missing data stays unknown.
+- `risk.pool` compares a Raydium standard pool lead with its on-chain LP mint supply. Burn percentage comes from Raydium. It cannot prove a lock or predict withdrawals. Wrapped SOL skips this supplemental analysis.
+- `shareUrl` carries the mint only. The recipient can request a new report without disclosing the original position. No stored snapshot or tracking service is needed.
 
 ## Try the example
 
 Use Node.js 22 or newer. Run a single command with the GitHub release archive. The first run downloads the package.
 
 ```sh
-npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-0.3.0.tgz tide-tools exit_ladder 1000 60000 100
+npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz tide-tools exit_ladder 1000 60000 100
 ```
 
-For a local installation, download the CLI archive and run `npm install -g --ignore-scripts ./tide-tools-0.3.0.tgz` from its folder. Then try `tide-tools --version`.
+For a local installation, download the CLI archive and run `npm install -g --ignore-scripts ./tide-tools-0.4.0.tgz` from its folder. Then try `tide-tools --version`.
 
 To run from source instead, use the commands below.
 
@@ -49,7 +59,7 @@ The pool fee assumption is 25 basis points. The model multiplies input after fee
 
 ## Connect an MCP client
 
-[Download the online MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-online.mcpb) for chain queries. Ask your assistant to call `token_report` with `{"mint":"So11111111111111111111111111111111111111112","size":"1"}` and separate on-chain controls from the routing estimate. To enable online mode manually, insert `"--online"` before `"mcp"` in the argument list below.
+[Download the online MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-online.mcpb) for chain queries. Ask your assistant to call `token_report` with `{"mint":"So11111111111111111111111111111111111111112","size":"1"}` and separate on-chain controls from the routing estimate. To enable online mode manually, insert `"--online"` before `"mcp"` in the argument list below.
 
 For offline use, open the downloaded `tide-tools.mcpb` file with a compatible desktop client. Review its permissions before installing. This extension exposes the two offline tools only. For manual configuration, clone the repository first.
 
@@ -76,9 +86,9 @@ node cli.js --online mint_flags So11111111111111111111111111111111111111112
 node cli.js --online mcp
 ```
 
-Online mode adds three tools. PublicNode receives Solana account addresses. For token reports, Raydium and, on failure, Jupiter receive the mint and quantity. Providers see the network source. Results can be reused for ten seconds per process. A rate limit stops requests until cooldown. Use offline mode if network disclosure is unacceptable.
+Online mode adds three tools. PublicNode and the Solana public RPC fallback receive account queries. RugCheck and Raydium receive public mints. Raydium and optionally Jupiter receive sale sizes. Providers see the network source. Within a process, mint reads are cached for ten seconds, quotes for five seconds and index leads for up to two minutes. The client coalesces matching requests and backs off on rate limits. Use offline mode if network disclosure is unacceptable.
 
-- `token_report` requests a fresh route separately from the cached mint read. Observation times may differ.
+- `token_report` requests independent routes separately from the cached mint read. Observation times may differ.
 - `sol_depth` samples the two Raydium SOL/USDC vaults at one confirmed slot. Gross balances may include fees and pending settlement.
 - `mint_flags` reports whether mint or freeze authority is present. It does not audit Token-2022 extensions, transfer rules, holder concentration or sale restrictions.
 

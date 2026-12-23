@@ -1,52 +1,22 @@
 import { check, amount } from "./model.js";
-const endpoint = "https://solana-rpc.publicnode.com";
+import { cached, rpc, evidence } from "./evidence.js";
 const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const sol = "So11111111111111111111111111111111111111112";
 const legacy = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const token22 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
-const cache = new Map();
-let blocked = 0;
 async function accounts(keys) {
-  const key = keys.join(",");
-  const old = cache.get(key);
-  if (old?.expires > Date.now()) return old.value;
-  check(Date.now() >= blocked, "RPC cooling down");
-  const value = (async () => {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      redirect: "error",
-      credentials: "omit",
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(9000),
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "getMultipleAccounts",
-        params: [keys, { encoding: "jsonParsed", commitment: "confirmed" }],
-      }),
-    });
-    if (response.status === 429)
-      blocked =
-        Date.now() +
-        Math.max(30, Number(response.headers.get("retry-after")) || 0) * 1000;
-    check(response.ok, "RPC unavailable");
-    const { result } = await response.json();
-    check(
-      Number.isSafeInteger(result?.context?.slot) &&
-        result.value?.length === keys.length,
-      "Missing RPC data",
-    );
-    return { ...result, observedAt: new Date().toISOString() };
-  })();
-  if (cache.size >= 64) cache.delete(cache.keys().next().value);
-  cache.set(key, { value, expires: Date.now() + 10000 });
-  try {
-    return await value;
-  } catch {
-    cache.delete(key);
-    throw Error("RPC unavailable or rate limited");
-  }
+  check(keys.length > 0 && keys.length <= 10);
+  const { result, source, observedAt } = await rpc("getMultipleAccounts", [
+    keys,
+    { encoding: "jsonParsed", commitment: "confirmed" },
+  ]);
+  check(
+    Number.isSafeInteger(result?.context?.slot) &&
+      Array.isArray(result.value) &&
+      result.value.length === keys.length,
+    "Missing RPC data",
+  );
+  return { ...result, source, observedAt };
 }
 export { accounts, legacy, token22, usdc, sol };
 const max = (1n << 64n) - 1n;
@@ -153,6 +123,7 @@ export async function report(mint, size = "1") {
   const {
     context,
     value: [account],
+    source,
     observedAt,
   } = await accounts([mint]);
   const parsed = account?.data?.parsed,
@@ -224,8 +195,76 @@ export async function report(mint, size = "1") {
         : mint !== sol && raw > supply
           ? "Quantity exceeds reported supply."
           : null;
+  const checked =
+    mint === sol
+      ? Promise.resolve(null)
+      : evidence(mint, accounts, isAddress, [legacy, token22]).catch(
+          () => null,
+        );
+  const rows = [10, 25, 50, 100].map((pct) => ({
+    pct,
+    n: (raw * BigInt(pct)) / 100n,
+  }));
+  async function quote(row) {
+    const n = row.n;
+    row.sold = display(n, d);
+    row.quote =
+      reason || !n
+        ? { status: "skipped", reason: reason || "Below one atomic unit." }
+        : await cached("quote:" + mint + ":" + n, 5000, () =>
+            estimate(mint, n),
+          );
+  }
+  await Promise.all([quote(rows[3]), quote(rows[0])]);
+  await Promise.all([quote(rows[1]), quote(rows[2])]);
+  const first = rows[0],
+    full = rows[3];
+  let comparison = null;
+  if (
+    first.quote.status === "quoted" &&
+    full.quote.status === "quoted" &&
+    first.quote.symbol === full.quote.symbol
+  ) {
+    const decimals = first.quote.symbol === "USDC" ? 6 : 9;
+    const asRaw = (q) => {
+      const [a, b = ""] = q.estimated.split(".");
+      return BigInt(a + b.padEnd(decimals, "0"));
+    };
+    const reference = (asRaw(first.quote) * raw) / first.n;
+    const diff = reference - asRaw(full.quote);
+    comparison = {
+      symbol: full.quote.symbol,
+      reference: display(reference, decimals),
+      gap: (diff < 0n ? "-" : "") + display(diff < 0n ? -diff : diff, decimals),
+      gapBps: Number((diff * 10000n) / reference),
+    };
+  }
+  const risk = await checked;
+  if (risk?.holders?.owners[0]?.shareBps >= 1000)
+    flags.push(
+      "One sampled owner controls at least 10% of supply. Check whether it is a vault.",
+    );
+  if (risk?.holders?.commonDelegates.length)
+    flags.push("Some sampled owners share a transfer delegate.");
+  if (risk?.creatorInSample)
+    flags.push("The indexed creator owns a sampled token account.");
+  if (risk?.pool?.change?.deltaBps < 0)
+    flags.push(
+      "LP supply fell since the previous read. Withdrawals or burns may be involved. Verify pool activity.",
+    );
+  if (risk?.pool?.burnPercent != null && risk.pool.burnPercent < 100)
+    flags.push(
+      "Raydium reports less than 100% LP burn for one pool. Check locks and withdrawal rights separately.",
+    );
   return {
     mint,
+    source,
+    risk,
+    comparison,
+    ladder: rows.map(({ pct, sold, quote }) => ({ pct, sold, ...quote })),
+    shareUrl:
+      "https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#" +
+      mint,
     slot: context.slot,
     observedAt,
     program: is22 ? "Token-2022" : "SPL Token",
@@ -236,8 +275,8 @@ export async function report(mint, size = "1") {
     extensions,
     flags,
     size: display(raw, d),
-    exit: reason ? { status: "skipped", reason } : await estimate(mint, raw),
+    exit: full.quote,
     warning:
-      "Partial checks only. No holder analysis, wallet simulation or execution guarantee. Estimates exclude network costs and may change.",
+      "Partial checks only. Sampled accounts may include vaults. Creator attribution is indexed. LP burn does not establish lock status. No execution guarantee. Estimates exclude network costs and may change.",
   };
 }

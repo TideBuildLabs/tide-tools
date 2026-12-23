@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "tide-tools",
   "display_name": "Tide Tools",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Tide Build Labs",
     "url": "https://github.com/TideBuildLabs"

@@ -26,7 +26,7 @@ export function catalog(online = false) {
       ? [
           [
             "token_report",
-            "Check Solana mint controls, supply and Token-2022 extensions via PublicNode. Request a Raydium exit estimate with Jupiter fallback. Sends mint and size externally. No execution.",
+            "Four independent exit quotes, sampled holder controls, creator activity, LP burn and a mint-only link. Sends addresses to PublicNode or Solana RPC, RugCheck and Raydium. Quote sizes go to Raydium and possibly Jupiter.",
             {
               mint: {
                 type: "string",

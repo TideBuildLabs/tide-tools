@@ -2,12 +2,12 @@
   "manifest_version": "0.3",
   "name": "tide-tools-online",
   "display_name": "Tide Tools \u00b7 Online",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Tide Build Labs",
     "url": "https://github.com/TideBuildLabs"
   },
-  "description": "Read-only Solana analysis. Sends public addresses to PublicNode and quote requests with mint and quantity to Raydium and possibly Jupiter.",
+  "description": "Four independent exit quotes, sampled holder controls, creator activity, LP burn and a mint-only link. Sends addresses to PublicNode or Solana RPC, RugCheck and Raydium. Quote sizes go to Raydium and possibly Jupiter.",
   "homepage": "https://tidebuildlabs.github.io/tide-tools/",
   "license": "Apache-2.0",
   "server": {
@@ -33,7 +33,7 @@
     },
     {
       "name": "token_report",
-      "description": "Check mint controls and request a size-specific exit estimate."
+      "description": "Four independent exit quotes, sampled holder controls, creator activity, LP burn and a mint-only link. Sends addresses to PublicNode or Solana RPC, RugCheck and Raydium. Quote sizes go to Raydium and possibly Jupiter."
     },
     {
       "name": "sol_depth",

@@ -546,3 +546,52 @@ code {
     font-size: 14px;
   }
 }
+#quotes td {
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#result table {
+  table-layout: fixed;
+}
+#result th:first-child {
+  width: 14%;
+}
+#result td:last-child {
+  color: var(--muted);
+}
+#result h3 {
+  font-size: 17px;
+  margin: 22px 0 4px;
+}
+#result ul {
+  padding-left: 20px;
+}
+#owners,
+#other {
+  font: 13px/1.8 var(--mono);
+}
+#result .row {
+  flex-wrap: wrap;
+}
+#copyLink {
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: var(--blue);
+  color: white;
+}
+#copyState,
+.exampleMint {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  #quotes td,
+  #result th {
+    font-size: 11px;
+    padding: 10px 2px;
+  }
+  #owners,
+  #other {
+    font-size: 12px;
+  }
+}

@@ -246,9 +246,17 @@ test("mint checks, exact amounts, quote validation and fallback", async (t) => {
     (await request({ size: "18000000000001" })).exit.status,
     "skipped",
   );
-  assert.equal(calls, 3);
+  assert.deepEqual(
+    a.ladder.map((x) => x.sold),
+    ["0.1", "0.25", "0.5", "1"],
+  );
+  assert.equal(a.comparison.gap, "0.09");
+  assert.equal(a.shareUrl.split("#")[1], usdc);
+  assert.equal(calls, 11);
   global.fetch = async () => Response.json({}, { status: 503 });
-  const partial = await request({ size: "0.5" });
+  const reused = await request({ size: "0.5" });
+  assert.equal(reused.exit.status, "quoted");
+  const partial = await request({ size: "0.7" });
   assert.equal(partial.exit.status, "unavailable");
   assert.equal(partial.slot, 42);
   assert.equal(partial.exit.estimated, undefined);
@@ -290,5 +298,94 @@ test("Token-2022 restrictions prevent a misleading quote", async (t) => {
   const r = await run("token_report", { mint: token22 }, true);
   assert.equal(r.exit.status, "skipped");
   assert.equal(r.flags.length, 2);
-  assert.equal(calls, 1);
+  assert.equal(calls, 3);
+  assert.ok(r.ladder.every((x) => x.status === "skipped"));
+});
+test("sample groups owners and shared delegates, excludes unrelated balances", async () => {
+  const { groupAccounts } = await import("./docs/evidence.js");
+  const row = (owner, amount, mint = "a") => ({
+    owner: "program",
+    data: {
+      parsed: {
+        type: "account",
+        info: {
+          mint,
+          owner,
+          state: "initialized",
+          tokenAmount: { amount },
+          delegate: "delegate",
+          delegatedAmount: { amount: "1" },
+        },
+      },
+    },
+  });
+  const rows = [
+    row("one", "30"),
+    row("one", "20"),
+    row("two", "10"),
+    row("other", "90", "b"),
+  ];
+  const g = groupAccounts("a", rows, 100n, "program", Boolean);
+  assert.equal(g.accounts, 3);
+  assert.equal(g.shareBps, 6000);
+  assert.deepEqual(g.owners[0], { owner: "one", accounts: 2, shareBps: 5000 });
+  assert.equal(g.commonDelegates[0].owners.length, 2);
+  assert.equal(groupAccounts("a", rows, 5n, "program", Boolean), null);
+});
+test("history accepts only successful signed transactions with token initialization", async () => {
+  const { initializedBy } = await import("./docs/evidence.js");
+  const signer = { pubkey: "candidate", signer: true };
+  const tx = {
+    meta: {
+      err: null,
+      innerInstructions: [
+        {
+          instructions: [
+            {
+              programId: "token",
+              parsed: { type: "initializeMint2", info: { mint: "other" } },
+            },
+          ],
+        },
+      ],
+    },
+    transaction: { message: { accountKeys: [signer] } },
+  };
+  const result = () => initializedBy(tx, "candidate", ["token"], Boolean);
+  assert.deepEqual(result(), ["other"]);
+  signer.signer = false;
+  assert.deepEqual(result(), []);
+  signer.signer = true;
+  tx.meta.err = {};
+  assert.deepEqual(result(), []);
+});
+test("RPC coalesces simultaneous reads, respects retry-after and uses fallback", async (t) => {
+  const { rpc } = await import("./docs/evidence.js");
+  const original = global.fetch;
+  t.after(() => (global.fetch = original));
+  const calls = [];
+  global.fetch = async (url) => {
+    calls.push(url);
+    return url.includes("publicnode")
+      ? Response.json({}, { status: 429, headers: { "retry-after": "60" } })
+      : Response.json({ result: [1] });
+  };
+  const [x, y] = await Promise.all([
+    rpc("getSignaturesForAddress", ["example"]),
+    rpc("getSignaturesForAddress", ["example"]),
+  ]);
+  assert.deepEqual(x, y);
+  assert.equal(x.source, "api.mainnet-beta.solana.com");
+  await rpc("getSignaturesForAddress", ["another"]);
+  assert.equal(calls.length, 3);
+  assert.equal(calls.filter((x) => x.includes("publicnode")).length, 1);
+});
+test("LP supply compares only newer slots and preserves exact differences", async () => {
+  const { lpChange } = await import("./docs/evidence.js");
+  assert.equal(lpChange("pool", 55, "10000000000000000000"), null);
+  assert.equal(lpChange("pool", 54, "999"), null);
+  const fresh = lpChange("pool", 60, "8999999999999999999");
+  assert.equal(fresh.deltaAtomic, "-1000000000000000001");
+  assert.equal(fresh.deltaBps, -1000);
+  assert.deepEqual(lpChange("pool", 60, "8999999999999999999"), fresh);
 });

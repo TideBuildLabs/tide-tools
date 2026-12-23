@@ -28,7 +28,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src https://solana-rpc.publicnode.com https://transaction-v1.raydium.io https://api.jup.ag; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; connect-src https://api.mainnet-beta.solana.com https://api.rugcheck.xyz https://api-v3.raydium.io https://solana-rpc.publicnode.com https://transaction-v1.raydium.io https://api.jup.ag; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="tide.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
@@ -49,7 +49,10 @@
       <section class="intro">
         <div>
           <h1>Solana token risk checker</h1>
-          <p>Inspect mint controls and estimate what a sale could return.</p>
+          <p>
+            Compare four exit sizes, inspect holder concentration and review
+            mint controls.
+          </p>
         </div>
         <span class="badge"><i></i>Read-only · Mainnet</span>
       </section>
@@ -87,9 +90,10 @@
           ><button id="usdc">USDC</button>
         </div>
         <p class="hint">
-          Only use public addresses. Checking sends the mint to PublicNode and
-          the mint and quantity to Raydium, then Jupiter if needed. Providers
-          see your network address. No wallet or signature required.
+          Use public addresses only. Checking sends addresses to PublicNode or
+          Solana RPC, RugCheck and Raydium, and the mint and sale sizes to
+          Raydium, then Jupiter if needed. Providers see your network address.
+          No wallet or signature required.
         </p>
         <noscript>Enable JavaScript to run a check.</noscript>
         <p role="status" id="progress"></p>
@@ -108,12 +112,59 @@
           </div>
         </div>
         <div class="sizes">
+          <div class="row">
+            <h2>Exit quotes by sale size</h2>
+            <button id="copyLink">Copy mint link</button>
+          </div>
+          <p id="difference"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Size</th>
+                <th>Sold</th>
+                <th>Proceeds</th>
+                <th>Route · UTC</th>
+              </tr>
+            </thead>
+            <tbody id="quotes"></tbody>
+          </table>
+          <p class="hint">
+            Independent quotes, rounded down to whole atomic units. Prices and
+            routes can change between requests. The 10% reference is an
+            extrapolation.
+          </p>
+          <p class="hint">
+            <a id="share">Open share link ↗</a> · Only the mint is shared.
+            Recipients request fresh data.
+            <span id="copyState" role="status"></span>
+          </p>
+        </div>
+        <div class="sizes">
+          <h2>Holder and liquidity evidence</h2>
+          <p id="sample"></p>
+          <ul id="owners"></ul>
+          <h3>Creator activity</h3>
+          <p id="creator"></p>
+          <p id="history"></p>
+          <ul id="other"></ul>
+          <h3>Liquidity withdrawal exposure</h3>
+          <p id="pool"></p>
+          <p class="hint">
+            A burn percentage cannot prove liquidity is locked. Check withdrawal
+            rights and other pools separately.
+          </p>
+        </div>
+        <div class="sizes">
           <h2>What to check</h2>
           <ul id="flags"></ul>
           <p id="limits"></p>
           <p id="observed" class="hint"></p>
         </div>
       </section>
+      <aside class="samples">
+        Reports <a href="jup-report.html">JUP</a
+        ><a href="usdc-report.html">USDC</a><a href="wsol-report.html">wSOL</a>
+      </aside>
       <section id="method">
         <h2>How do I check a Solana token before selling?</h2>
         <p>
@@ -145,12 +196,28 @@
           </p>
         </details>
         <details>
+          <summary>What can a holder sample prove?</summary>
+          <p>
+            RugCheck suggests up to eight large token accounts. We re-read them
+            with supply at one confirmed slot and group balances by account
+            owner. A shared delegate can act for multiple owners. Neither signal
+            identifies a person. Vaults, exchanges and stale candidates may
+            distort concentration. Creator history checks up to three recent
+            transactions for signed mint initialization instructions. Raydium
+            supplies a standard pool candidate and burn figure. Only its LP mint
+            supply is checked on chain.
+          </p>
+        </details>
+        <details>
           <summary>How fresh are the results?</summary>
           <p>
-            PublicNode supplies confirmed Solana account data cached for up to
-            ten seconds in this tab. Quote requests are separate and can reflect
-            a different block. Times show when responses arrived. Check again to
-            refresh. For offline scenarios, use our
+            PublicNode or Solana RPC supplies confirmed account data cached for
+            up to ten seconds in this tab. Quote results can be reused for five
+            seconds. Index candidates and creator history are cached for up to
+            three minutes, and upstream indexes can be older. Quote requests are
+            separate and can reflect a different block. Times show when
+            responses arrived. Check again to refresh. For offline scenarios,
+            use our
             <a href="./">exit liquidity calculator</a>.
           </p>
         </details>
@@ -166,10 +233,10 @@
         </p>
         <div class="links">
           <a
-            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-0.3.0.tgz"
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz"
             >Download CLI ↓</a
           ><a
-            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.3.0/tide-tools-online.mcpb"
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-online.mcpb"
             >Online MCP extension ↓</a
           ><a
             href="https://github.com/TideBuildLabs/tide-tools#connect-an-mcp-client"
