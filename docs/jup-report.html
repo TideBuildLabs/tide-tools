@@ -165,9 +165,11 @@
           <p id="observed" class="hint"></p>
         </div>
       </section>
-      <aside class="samples">
+      <aside class="samples reports">
         Reports <a href="jup-report.html">JUP</a
-        ><a href="usdc-report.html">USDC</a><a href="wsol-report.html">wSOL</a>
+        ><a href="usdc-report.html">USDC</a><a href="wsol-report.html">wSOL</a
+        ><a href="bonk-report.html">BONK</a><a href="usdt-report.html">USDT</a
+        ><a href="jitosol-report.html">JitoSOL</a>
       </aside>
       <section id="method">
         <h2>How do I check a Solana token before selling?</h2>
@@ -202,14 +204,18 @@
         <details>
           <summary>What can a holder sample prove?</summary>
           <p>
-            RugCheck suggests up to eight large token accounts. We re-read them
-            with supply at one confirmed slot and group balances by account
-            owner. A shared delegate can act for multiple owners. Neither signal
-            identifies a person. Vaults, exchanges and stale candidates may
-            distort concentration. Creator history checks up to three recent
-            transactions for signed mint initialization instructions. Raydium
-            supplies a standard pool candidate and burn figure. Only its LP mint
-            supply is checked on chain.
+            RugCheck suggests up to eight large token accounts. We read their
+            authorities separately. A Pump program identifier plus a matching
+            curve account header distinguishes curve inventory. The 10% alert
+            only considers identified system accounts. Missing classifications
+            remain unknown. We re-read them with supply at one confirmed slot
+            and group balances by account owner. A shared delegate can act for
+            multiple owners. Neither signal identifies a person. Vaults,
+            exchanges and stale candidates may distort concentration. Creator
+            history checks up to three recent transactions for signed mint
+            initialization instructions. Raydium supplies a standard pool
+            candidate and burn figure. Only its LP mint supply is checked on
+            chain.
           </p>
         </details>
         <details>
@@ -237,10 +243,10 @@
         </p>
         <div class="links">
           <a
-            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz"
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz"
             >Download CLI ↓</a
           ><a
-            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-online.mcpb"
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-online.mcpb"
             >Online MCP extension ↓</a
           ><a
             href="https://github.com/TideBuildLabs/tide-tools#connect-an-mcp-client"

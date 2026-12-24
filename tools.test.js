@@ -389,3 +389,66 @@ test("LP supply compares only newer slots and preserves exact differences", asyn
   assert.equal(fresh.deltaBps, -1000);
   assert.deepEqual(lpChange("pool", 60, "8999999999999999999"), fresh);
 });
+
+test("separate Pump inventory and program accounts from concentration signals", async () => {
+  const { classifyOwners } = await import("./docs/evidence.js");
+  const pump = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+  const sys = "11111111111111111111111111111111";
+  const data = Buffer.alloc(206);
+  data.write("17b7f83760d8ac60", "hex");
+  const curve = { owner: pump, data: [data.toString("base64"), "base64"] };
+  const h = {
+    owners: ["curve", "wallet", "unknown", "program"].map((owner, i) => ({
+      owner,
+      shareBps: [8500, 1100, 100, 300][i],
+    })),
+  };
+  classifyOwners(h, [
+    curve,
+    { owner: sys, space: 0 },
+    null,
+    { ...curve, owner: "another" },
+  ]);
+  assert.deepEqual(
+    h.owners.map((x) => x.kind),
+    ["pump-curve", "system", "unclassified", "program"],
+  );
+  assert.equal(h.largestSystemBps, 1100);
+  const only = { owners: [{ owner: "curve", shareBps: 10000 }] };
+  classifyOwners(only, [curve]);
+  assert.equal(only.largestSystemBps, null);
+  assert.equal(only.owners[0].complete, false);
+});
+test("history reads version one and keeps creator co-signatures distinct", async (t) => {
+  const { history } = await import("./docs/evidence.js");
+  const previous = global.fetch;
+  t.after(() => (global.fetch = previous));
+  global.fetch = async (_, options) => {
+    const { method, params } = JSON.parse(options.body);
+    if (method === "getSignaturesForAddress")
+      return Response.json({
+        result: [{ signature: "2".repeat(88), err: null }],
+      });
+    if (params[1].maxSupportedTransactionVersion !== 1)
+      return Response.json({ error: { code: -32015 } });
+    return Response.json({
+      result: {
+        version: 1,
+        meta: { err: null },
+        transaction: {
+          message: {
+            accountKeys: [{ pubkey: "signer", signer: true }],
+            instructions: [
+              {
+                programId: "token",
+                parsed: { type: "initializeMint2", info: { mint: "second" } },
+              },
+            ],
+          },
+        },
+      },
+    });
+  };
+  const h = await history("signer", "first", ["token"], Boolean);
+  assert.equal(h.otherMints[0].address, "second");
+});

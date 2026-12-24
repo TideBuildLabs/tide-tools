@@ -129,6 +129,45 @@ export function groupAccounts(mint, rows, supply, program, valid) {
       .map(([delegate, set]) => ({ delegate, owners: [...set] })),
   };
 }
+const pumpProgram = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+const systemProgram = "11111111111111111111111111111111";
+function authority(address, account) {
+  if (address === "1nc1nerator11111111111111111111111111111111")
+    return { kind: "incinerator" };
+  if (!account?.owner) return { kind: "unclassified" };
+  if (account.owner === systemProgram)
+    return {
+      kind:
+        account.space === 0 && !account.executable ? "system" : "unclassified",
+    };
+  if (account.owner === pumpProgram && account.data?.[1] === "base64") {
+    try {
+      const bytes = atob(account.data[0]);
+      const tag = [23, 183, 248, 55, 96, 216, 172, 96];
+      if (
+        bytes.length >= 49 &&
+        tag.every((x, i) => bytes.charCodeAt(i) === x) &&
+        bytes.charCodeAt(48) <= 1
+      )
+        return { kind: "pump-curve", complete: bytes.charCodeAt(48) === 1 };
+    } catch {}
+  }
+  return { kind: "program" };
+}
+export function classifyOwners(holders, accounts) {
+  const classified = holders.owners.map((row, i) => ({
+    ...row,
+    ...authority(row.owner, accounts[i]),
+  }));
+  holders.owners = classified;
+  const system = classified.filter((x) => x.kind === "system");
+  holders.largestSystemBps = system.length
+    ? Math.max(...system.map((x) => x.shareBps))
+    : null;
+  holders.unclassified = classified.filter(
+    (x) => x.kind === "unclassified",
+  ).length;
+}
 export function initializedBy(tx, creator, programs, valid) {
   const msg = tx?.transaction?.message;
   if (
@@ -148,7 +187,7 @@ export function initializedBy(tx, creator, programs, valid) {
     )
     .map((i) => i.parsed.info.mint);
 }
-async function history(creator, mint, programs, valid) {
+export async function history(creator, mint, programs, valid) {
   if (!creator) return null;
   return cached("history:" + creator + ":" + mint, 180000, async () => {
     const { result } = await rpc(
@@ -176,7 +215,7 @@ async function history(creator, mint, programs, valid) {
             {
               encoding: "jsonParsed",
               commitment: "confirmed",
-              maxSupportedTransactionVersion: 0,
+              maxSupportedTransactionVersion: 1,
             },
           ],
           300000,
@@ -323,6 +362,15 @@ export async function evidence(mint, accounts, valid, programs) {
         }
       }
     } catch {}
+  }
+  if (result.holders) {
+    const h = result.holders;
+    const sampled = await accounts(h.owners.map((x) => x.owner)).catch(
+      () => null,
+    );
+    h.authoritySlot = sampled?.context.slot ?? null;
+    h.authoritySource = sampled?.source ?? null;
+    classifyOwners(h, sampled?.value || []);
   }
   result.history = await recent;
   result.creatorInSample =

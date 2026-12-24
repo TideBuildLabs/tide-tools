@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tidebuildlabs-lang/tide-tools",
+  "title": "Tide Tools",
+  "description": "Read Solana mint controls, distinguish Pump reserves and compare four size-specific exit quotes.",
+  "version": "0.5.0",
+  "repository": {
+    "url": "https://github.com/TideBuildLabs/tide-tools",
+    "source": "github"
+  },
+  "websiteUrl": "https://tidebuildlabs.github.io/tide-tools/",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-online.mcpb",
+      "fileSha256": "42ea78901626b5b702d6018e26bd9372e9960a5ea04ebffde48bba51c8b8a3be",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

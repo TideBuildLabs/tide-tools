@@ -2,7 +2,7 @@
 
 # Tide Tools · Solana CLI and MCP server
 
-[Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools.mcpb)
+[Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools.mcpb)
 
 What happens to your exit price if you sell ten times as much? Compare four sizes from a terminal or ask an MCP client to explain the difference. No wallet, account, API key or package installation required. Offline by default.
 
@@ -11,7 +11,7 @@ What happens to your exit price if you sell ten times as much? Compare four size
 [Check a public mint in the browser](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) or use the CLI with Node.js 22+. The example queries one wrapped SOL. Replace the address and the final quantity to check your own size. Omit the quantity for one token.
 
 ```sh
-npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz tide-tools --online token_report So11111111111111111111111111111111111111112 1
+npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz tide-tools --online token_report So11111111111111111111111111111111111111112 1
 ```
 
 Read the confirmed slot, supply, mint and freeze controls, reported Token-2022 extensions and selected warnings. The native wrapper has no conventional mint supply. Quantities use unscaled token units with up to nine decimals. Each request asks for an exact-input estimate in USDC (wrapped SOL for USDC input). The threshold assumes 0.5% slippage. No route means unknown proceeds. No warning does not establish safety. The sample can include vaults and exchanges. Wallet-specific restrictions are outside scope.
@@ -26,15 +26,21 @@ Read the confirmed slot, supply, mint and freeze controls, reported Token-2022 e
 - `risk.pool` compares a Raydium standard pool lead with its on-chain LP mint supply. Burn percentage comes from Raydium. It cannot prove a lock or predict withdrawals. Wrapped SOL skips this supplemental analysis.
 - `shareUrl` carries the mint only. The recipient can request a new report without disclosing the original position. No stored snapshot or tracking service is needed.
 
+## Why a curve reserve can look like a whale
+
+A new mint may initially have a single funded token account. Tide checks the account authority against the Pump program and the bonding curve data header. The sampled total includes inventory, while the 10% concentration alert only applies to identified system accounts. A missing authority response remains unclassified. No alert establishes safety. Creator activity checks support transaction versions through v1.
+
+[Explore BONK](https://tidebuildlabs.github.io/tide-tools/bonk-report.html) · [USDT](https://tidebuildlabs.github.io/tide-tools/usdt-report.html) · [JitoSOL](https://tidebuildlabs.github.io/tide-tools/jitosol-report.html)
+
 ## Try the example
 
 Use Node.js 22 or newer. Run a single command with the GitHub release archive. The first run downloads the package.
 
 ```sh
-npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-0.4.0.tgz tide-tools exit_ladder 1000 60000 100
+npx --yes --package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz tide-tools exit_ladder 1000 60000 100
 ```
 
-For a local installation, download the CLI archive and run `npm install -g --ignore-scripts ./tide-tools-0.4.0.tgz` from its folder. Then try `tide-tools --version`.
+For a local installation, download the CLI archive and run `npm install -g --ignore-scripts ./tide-tools-0.5.0.tgz` from its folder. Then try `tide-tools --version`.
 
 To run from source instead, use the commands below.
 
@@ -59,7 +65,7 @@ The pool fee assumption is 25 basis points. The model multiplies input after fee
 
 ## Connect an MCP client
 
-[Download the online MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.4.0/tide-tools-online.mcpb) for chain queries. Ask your assistant to call `token_report` with `{"mint":"So11111111111111111111111111111111111111112","size":"1"}` and separate on-chain controls from the routing estimate. To enable online mode manually, insert `"--online"` before `"mcp"` in the argument list below.
+[Download the online MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-online.mcpb) for chain queries. Ask your assistant to call `token_report` with `{"mint":"So11111111111111111111111111111111111111112","size":"1"}` and separate on-chain controls from the routing estimate. To enable online mode manually, insert `"--online"` before `"mcp"` in the argument list below.
 
 For offline use, open the downloaded `tide-tools.mcpb` file with a compatible desktop client. Review its permissions before installing. This extension exposes the two offline tools only. For manual configuration, clone the repository first.
 

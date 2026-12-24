@@ -595,3 +595,7 @@ code {
     font-size: 12px;
   }
 }
+.reports {
+  flex-wrap: wrap;
+  margin: 26px 0;
+}

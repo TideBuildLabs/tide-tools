@@ -240,14 +240,20 @@ export async function report(mint, size = "1") {
     };
   }
   const risk = await checked;
-  if (risk?.holders?.owners[0]?.shareBps >= 1000)
+  if (risk?.holders?.largestSystemBps >= 1000)
     flags.push(
-      "One sampled owner controls at least 10% of supply. Check whether it is a vault.",
+      "A sampled system account controls at least 10% of supply. It may be a custodian.",
+    );
+  if (risk?.holders?.unclassified)
+    flags.push(
+      "Some sampled authorities could not be classified. Concentration coverage is incomplete.",
     );
   if (risk?.holders?.commonDelegates.length)
     flags.push("Some sampled owners share a transfer delegate.");
   if (risk?.creatorInSample)
-    flags.push("The indexed creator owns a sampled token account.");
+    flags.push(
+      "The index creator address matches a sampled token authority. This does not identify a person.",
+    );
   if (risk?.pool?.change?.deltaBps < 0)
     flags.push(
       "LP supply fell since the previous read. Withdrawals or burns may be involved. Verify pool activity.",
@@ -277,6 +283,6 @@ export async function report(mint, size = "1") {
     size: display(raw, d),
     exit: full.quote,
     warning:
-      "Partial checks only. Sampled accounts may include vaults. Creator attribution is indexed. LP burn does not establish lock status. No execution guarantee. Estimates exclude network costs and may change.",
+      "Partial checks only. Sample totals include reserves. Concentration alerts only cover identified system accounts. Creator attribution is indexed. LP burn does not establish lock status. No execution guarantee. Estimates exclude network costs and may change.",
   };
 }

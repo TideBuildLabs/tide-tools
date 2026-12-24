@@ -110,7 +110,9 @@ function prefill() {
   }
 }
 prefill();
-window.addEventListener("hashchange", prefill);
+window.addEventListener("hashchange", () => {
+  if (!location.hash || location.hash.length >= 33) prefill();
+});
 function renderEvidence(data) {
   const risk = data.risk,
     h = risk?.holders,
@@ -164,10 +166,37 @@ function renderEvidence(data) {
       : "Holder sample unavailable. No concentration inference.",
   );
   const lines = [];
+  const names = {
+    system: "System account",
+    "pump-curve": "Pump curve reserve",
+    program: "Program-controlled",
+    incinerator: "Incinerator",
+    unclassified: "Unclassified",
+  };
+  if (h)
+    el("sample").append(
+      " · includes reserves. Largest sampled system account " +
+        (h.largestSystemBps === null ? "unknown" : pct(h.largestSystemBps)) +
+        ". " +
+        (h.authoritySlot
+          ? "Authority check at slot " + h.authoritySlot + "."
+          : "Authority lookup unavailable."),
+    );
   if (h) {
     for (const o of h.owners)
       lines.push(
-        pct(o.shareBps) + " · " + o.accounts + " account(s) · " + o.owner,
+        names[o.kind] +
+          (o.kind === "pump-curve"
+            ? o.complete
+              ? " (complete)"
+              : " (active)"
+            : "") +
+          " · " +
+          pct(o.shareBps) +
+          " · " +
+          o.accounts +
+          " account(s) · " +
+          o.owner,
       );
     for (const x of h.commonDelegates)
       lines.push(

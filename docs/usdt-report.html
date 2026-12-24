@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>USDT Solana Risk Report &amp; Exit Quotes | Tide Tools</title>
+    <meta
+      name="description"
+      content="Compare USDT to USDC routes at four sizes. Review mint controls and distinguish a trading gap from a change in the peg."
+    />
+    <link
+      rel="canonical"
+      href="https://tidebuildlabs.github.io/tide-tools/usdt-report.html"
+    />
+    <meta property="og:title" content="USDT token report · Tide Tools" />
+    <meta
+      property="og:description"
+      content="Inspect mint controls and estimate proceeds for a specific token amount. No wallet required."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://tidebuildlabs.github.io/tide-tools/usdt-report.html"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://api.mainnet-beta.solana.com https://api.rugcheck.xyz https://api-v3.raydium.io https://solana-rpc.publicnode.com https://transaction-v1.raydium.io https://api.jup.ag; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="tide.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="checker.js"></script>
+  </head>
+  <body data-mint="Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB">
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="tide.svg" alt="" width="37" height="37" /> Tide Tools</a
+        ><a href="./">Calculator</a><a href="#install">CLI &amp; MCP</a
+        ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>USDT token report</h1>
+          <p>How much USDC does a Solana USDT sale return?</p>
+        </div>
+        <span class="badge"><i></i>Read-only · Mainnet</span>
+      </section>
+      <section class="sizes lookup">
+        <p class="exampleMint">Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB</p>
+        <p>
+          This report uses the Solana USDT mint with six decimal places. A quote
+          for 100 USDT and a quote for 1,000 USDT can use different pools. A gap
+          can reflect fees or different observation times. It cannot establish
+          whether either asset is redeemable at par.
+        </p>
+        <p><a href="solana-token-checker.html">Check another mint →</a></p>
+        <form id="lookup" autocomplete="off">
+          <div>
+            <label for="mint">Token mint address</label>
+            <div class="field">
+              <input
+                id="mint"
+                readonly
+                placeholder="Paste a public Solana mint"
+                required
+                maxlength="44"
+                spellcheck="false"
+                autocapitalize="none"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="quantity">Tokens to sell</label>
+            <div class="field">
+              <input
+                id="quantity"
+                value="1"
+                inputmode="decimal"
+                maxlength="28"
+                required
+              />
+            </div>
+          </div>
+          <button id="check" type="submit">Check token →</button>
+        </form>
+        <div class="samples">
+          <button hidden id="sol">Wrapped SOL</button
+          ><button hidden id="usdc">USDC</button>
+        </div>
+        <p class="hint">
+          Use public addresses only. Checking sends addresses to PublicNode or
+          Solana RPC, RugCheck and Raydium, and the mint and sale sizes to
+          Raydium, then Jupiter if needed. Providers see your network address.
+          No wallet or signature required.
+        </p>
+        <noscript>Enable JavaScript to run a check.</noscript>
+        <p role="status" id="progress"></p>
+      </section>
+      <section hidden id="result">
+        <div class="reportGrid">
+          <div class="proceeds">
+            <h2>Estimated proceeds</h2>
+            <strong id="total"></strong>
+            <p id="terms"></p>
+            <p id="source"></p>
+          </div>
+          <div class="sizes">
+            <h2>Mint controls</h2>
+            <dl id="facts"></dl>
+          </div>
+        </div>
+        <div class="sizes">
+          <div class="row">
+            <h2>Exit quotes by sale size</h2>
+            <button id="copyLink">Copy mint link</button>
+          </div>
+          <p id="difference"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Size</th>
+                <th>Sold</th>
+                <th>Proceeds</th>
+                <th>Route · UTC</th>
+              </tr>
+            </thead>
+            <tbody id="quotes"></tbody>
+          </table>
+          <p class="hint">
+            Independent quotes, rounded down to whole atomic units. Prices and
+            routes can change between requests. The 10% reference is an
+            extrapolation.
+          </p>
+          <p class="hint">
+            <a id="share">Open share link ↗</a> · Only the mint is shared.
+            Recipients request fresh data.
+            <span id="copyState" role="status"></span>
+          </p>
+        </div>
+        <div class="sizes">
+          <h2>Holder and liquidity evidence</h2>
+          <p id="sample"></p>
+          <ul id="owners"></ul>
+          <h3>Creator activity</h3>
+          <p id="creator"></p>
+          <p id="history"></p>
+          <ul id="other"></ul>
+          <h3>Liquidity withdrawal exposure</h3>
+          <p id="pool"></p>
+          <p class="hint">
+            A burn percentage cannot prove liquidity is locked. Check withdrawal
+            rights and other pools separately.
+          </p>
+        </div>
+        <div class="sizes">
+          <h2>What to check</h2>
+          <ul id="flags"></ul>
+          <p id="limits"></p>
+          <p id="observed" class="hint"></p>
+        </div>
+      </section>
+      <aside class="samples reports">
+        Reports <a href="jup-report.html">JUP</a
+        ><a href="usdc-report.html">USDC</a><a href="wsol-report.html">wSOL</a
+        ><a href="bonk-report.html">BONK</a><a href="usdt-report.html">USDT</a
+        ><a href="jitosol-report.html">JitoSOL</a>
+      </aside>
+      <section id="method">
+        <h2>What does an active USDT freeze authority imply?</h2>
+        <p>
+          The authority can restrict individual token accounts. This check reads
+          the mint only. It cannot determine whether a particular wallet can
+          transfer its balance.
+        </p>
+        <h2>How do I check a Solana token before selling?</h2>
+        <p>
+          Use the mint address, not a ticker, wallet or pool address. Check it
+          against the project's published address. Start with one token, then
+          enter your actual quantity to request a separate quote. A small order
+          can find a route that a larger order cannot.
+        </p>
+        <details open>
+          <summary>Can the issuer mint or freeze tokens?</summary>
+          <p>
+            Mint authority can increase supply. Freeze authority can restrict
+            individual token accounts. These controls can serve legitimate
+            purposes. Their absence does not rule out fraud, concentrated
+            ownership or liquidity removal. Token-2022 can also introduce
+            transfer fees, hooks and delegates. The checker lists reported
+            extensions and interprets a subset.
+          </p>
+        </details>
+        <details>
+          <summary>How much USDC could I receive?</summary>
+          <p>
+            Raydium is queried first, with Jupiter as a fallback. For USDC input
+            the output is wrapped SOL. The threshold uses a 0.5% slippage
+            setting. It is a quote parameter, never a guaranteed payout. Network
+            fees, wallet restrictions, transfer rules and market changes can
+            affect the result. An unavailable quote does not mean the token is
+            worth zero.
+          </p>
+        </details>
+        <details>
+          <summary>What can a holder sample prove?</summary>
+          <p>
+            RugCheck suggests up to eight large token accounts. We read their
+            authorities separately. A Pump program identifier plus a matching
+            curve account header distinguishes curve inventory. The 10% alert
+            only considers identified system accounts. Missing classifications
+            remain unknown. We re-read them with supply at one confirmed slot
+            and group balances by account owner. A shared delegate can act for
+            multiple owners. Neither signal identifies a person. Vaults,
+            exchanges and stale candidates may distort concentration. Creator
+            history checks up to three recent transactions for signed mint
+            initialization instructions. Raydium supplies a standard pool
+            candidate and burn figure. Only its LP mint supply is checked on
+            chain.
+          </p>
+        </details>
+        <details>
+          <summary>How fresh are the results?</summary>
+          <p>
+            PublicNode or Solana RPC supplies confirmed account data cached for
+            up to ten seconds in this tab. Quote results can be reused for five
+            seconds. Index candidates and creator history are cached for up to
+            three minutes, and upstream indexes can be older. Quote requests are
+            separate and can reflect a different block. Times show when
+            responses arrived. Check again to refresh. For offline scenarios,
+            use our
+            <a href="./">exit liquidity calculator</a>.
+          </p>
+        </details>
+      </section>
+      <section id="install">
+        <h2>Check a token from a terminal or AI assistant</h2>
+        <p>
+          Use Node.js 22+ and run
+          <code>tide-tools --online token_report MINT 100</code> with your mint
+          address. In an MCP client, ask for <code>token_report</code> with a
+          public mint and a decimal size string. Your AI provider may also
+          receive these inputs.
+        </p>
+        <div class="links">
+          <a
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz"
+            >Download CLI ↓</a
+          ><a
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-online.mcpb"
+            >Online MCP extension ↓</a
+          ><a
+            href="https://github.com/TideBuildLabs/tide-tools#connect-an-mcp-client"
+            >Setup guide ↗</a
+          >
+        </div>
+      </section>
+      <footer>
+        <a href="https://github.com/TideBuildLabs">Tide Build Labs</a
+        ><a href="https://github.com/TideBuildLabs/tide-tools/issues"
+          >Report an issue ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
