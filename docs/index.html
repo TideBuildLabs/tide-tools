@@ -25,10 +25,11 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; connect-src https://tide-tools-events.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="tide.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <script type="module" src="usage.js"></script>
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -188,6 +189,11 @@
           >
         </div>
       </section>
+      <p class="hint">
+        We count page views, completed checks and copied links. The counter
+        stores daily totals only. No analytics cookies, wallet addresses or
+        amounts. Do Not Track and Global Privacy Control disable counting.
+      </p>
       <footer>
         <a href="https://github.com/TideBuildLabs">Tide Build Labs</a
         ><a href="https://github.com/TideBuildLabs/tide-tools/issues"

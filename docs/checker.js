@@ -1,3 +1,4 @@
+import { count } from "./usage.js";
 import { report, sol, usdc } from "./report.js";
 const el = (id) => document.getElementById(id);
 const put = (id, text) => (el(id).textContent = text);
@@ -86,6 +87,7 @@ el("lookup").onsubmit = async (e) => {
         data.mint,
     );
     el("result").hidden = false;
+    count("report");
     put("progress", "Check complete. Quotes can be reused for five seconds.");
   } catch (err) {
     put("progress", err.message);
@@ -262,6 +264,7 @@ el("copyLink").onclick = async () => {
   try {
     await navigator.clipboard.writeText(el("share").href);
     put("copyState", "Mint link copied.");
+    count("copy");
   } catch {
     put("copyState", el("share").href);
   }
