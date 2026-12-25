@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Price Impact vs. Slippage on Solana | Tide Tools</title>
+    <meta
+      name="description"
+      content="Compare a 100-token sale in two pools at the same spot price. See how depth, a 0.25% fee and a 0.5% slippage setting affect the numbers."
+    />
+    <link
+      rel="canonical"
+      href="https://tidebuildlabs.github.io/tide-tools/price-impact-vs-slippage.html"
+    />
+    <meta
+      property="og:title"
+      content="Same 6,000 spot value. Why do two quotes differ by 484?"
+    />
+    <meta
+      property="og:description"
+      content="Compare two hypothetical pools, reproduce the math and check four live sale sizes on Solana."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://tidebuildlabs.github.io/tide-tools/price-impact-vs-slippage.html"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://tide-tools-events.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="tide.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="usage.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="tide.svg" alt="" width="37" height="37" />Tide Tools</a
+        >
+        <a href="solana-token-checker.html">Token checker</a
+        ><a href="./#install">CLI &amp; MCP</a
+        ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main class="fieldguide">
+      <article>
+        <a href="./">Tide Tools</a> / Field guides
+        <h1>Price impact vs. slippage on Solana</h1>
+        <p class="lede">
+          Two pools show a price of 60. You sell 100 tokens. Why does one quote
+          return nearly 484 more than the other?
+        </p>
+        <div class="poolCompare">
+          <section>
+            Pool A · 1,000 base tokens<strong>5,442.15</strong>
+            <p>60,000 quote units in reserve</p>
+            <div aria-hidden="true"></div>
+            <p>9.29% below the 6,000 spot value</p>
+          </section>
+          <section>
+            Pool B · 10,000 base tokens<strong>5,925.89</strong>
+            <p>600,000 quote units in reserve</p>
+            <div aria-hidden="true"></div>
+            <p>1.23% below the 6,000 spot value</p>
+          </section>
+        </div>
+        <p class="hint">
+          Hypothetical constant product pools with a 0.25% fee. Proceeds are
+          rounded to two decimals. Percentages include the fee and are truncated
+          to whole basis points.
+        </p>
+        <div class="links">
+          <a href="./">Change the pool inputs →</a
+          ><a href="solana-token-checker.html">Run a live Solana example →</a>
+        </div>
+        <h2>Why the two estimates differ</h2>
+        <p>
+          Each pool starts with 60 quote units for every base token. A sale of
+          100 adds 10% of the starting base reserve to Pool A, but only 1% to
+          Pool B. That difference changes the average price. The deeper pool
+          returns approximately 483.74 more quote units in this example.
+        </p>
+        <p>
+          After the fee, 99.75 units count toward the calculation. For Pool A,
+          multiply 60,000 by 99.75 and divide by 1,099.75. For Pool B, multiply
+          600,000 by 99.75 and divide by 10,099.75.
+        </p>
+        <h2>Will a higher slippage setting improve the quote?</h2>
+        <p>
+          In this model the trade size and reserves determine the quote. The
+          slippage setting controls how far below a quote an execution threshold
+          may fall. For example, applying 0.5% to a quote of 200 gives a
+          threshold of 199. It does not recover the gap from the original spot
+          value. Tide only displays estimates and cannot execute the sale.
+        </p>
+        <h2>How to compare a live Solana quote</h2>
+        <ol>
+          <li>
+            Open the <a href="solana-token-checker.html">token checker</a> and
+            choose a live example or paste a public mint.
+          </li>
+          <li>
+            Compare the 10% and 100% rows. If a 10-token sale returns 20 USDC,
+            scaling that rate to 100 tokens gives a reference of 200 USDC.
+          </li>
+          <li>
+            If the full quote is 192 USDC, the gap is 8 USDC, or 4%. Routes and
+            observation times may differ. A missing quote leaves the comparison
+            unknown.
+          </li>
+        </ol>
+        <h2>Reproduce both pools offline</h2>
+        <p>
+          With the
+          <a
+            href="https://github.com/TideBuildLabs/tide-tools/releases/tag/v0.5.0"
+            >Tide CLI</a
+          >
+          installed, run these two commands. Compare the last row of each
+          result.
+        </p>
+        <pre><code>tide-tools exit_ladder 1000 60000 100
+tide-tools exit_ladder 10000 600000 100</code></pre>
+        <p>
+          Prefer an AI client? Follow the
+          <a href="solana-mcp-server.html">Solana MCP setup guide</a> and pass
+          the same three inputs to <code>exit_ladder</code>.
+        </p>
+      </article>
+      <p class="hint">
+        We count page views, completed checks and copied links. The counter
+        stores daily totals only. No analytics cookies, wallet addresses or
+        amounts. Do Not Track and Global Privacy Control disable counting.
+      </p>
+      <footer>
+        <a href="https://github.com/TideBuildLabs">Tide Build Labs</a
+        ><a href="https://github.com/TideBuildLabs/tide-tools/issues"
+          >Report an issue ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

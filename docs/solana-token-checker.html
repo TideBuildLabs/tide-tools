@@ -86,14 +86,16 @@
           <button id="check" type="submit">Check token →</button>
         </form>
         <div class="samples">
-          Try a mint <button id="sol">Wrapped SOL</button
-          ><button id="usdc">USDC</button>
+          <strong>Run a live example</strong
+          ><button id="sol" type="button">Check 1 wrapped SOL →</button
+          ><button id="usdc" type="button">Check 1 USDC →</button>
         </div>
         <p class="hint">
-          Use public addresses only. Checking sends addresses to PublicNode or
-          Solana RPC, RugCheck and Raydium, and the mint and sale sizes to
-          Raydium, then Jupiter if needed. Providers see your network address.
-          No wallet or signature required.
+          These examples replace your inputs and request live data. Use public
+          addresses only. Checking sends addresses to PublicNode or Solana RPC,
+          RugCheck and Raydium, and the mint and sale sizes to Raydium, then
+          Jupiter if needed. Providers see your network address. No wallet or
+          signature required.
         </p>
         <noscript>Enable JavaScript to run a check.</noscript>
         <p role="status" id="progress"></p>
@@ -114,7 +116,10 @@
         <div class="sizes">
           <div class="row">
             <h2>Exit quotes by sale size</h2>
-            <button id="copyLink">Copy mint link</button>
+            <div class="shareActions">
+              <button id="nativeShare" hidden>Share mint ↗</button
+              ><button id="copyLink">Copy mint link</button>
+            </div>
           </div>
           <p id="difference"></p>
           <table>
@@ -230,6 +235,7 @@
       </section>
       <p class="reading">
         <strong>Field guides</strong>
+        <a href="price-impact-vs-slippage.html">Price impact vs. slippage</a>
         <a href="solana-mcp-server.html">Solana MCP setup</a>
         <a href="pump-bonding-curve-holders.html"
           >Pump reserves and holder concentration</a

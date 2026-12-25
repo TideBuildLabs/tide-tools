@@ -17,7 +17,7 @@ for (const [id, address] of Object.entries({ sol, usdc }))
     reset();
     el("mint").value = address;
     el("quantity").value = "1";
-    el("check").focus();
+    el("lookup").requestSubmit();
   };
 el("lookup").onsubmit = async (e) => {
   e.preventDefault();
@@ -91,6 +91,14 @@ el("lookup").onsubmit = async (e) => {
     put("progress", "Check complete. Quotes can be reused for five seconds.");
   } catch (err) {
     put("progress", err.message);
+    if (el("mint").value.trim().length >= 32)
+      el("progress").append(
+        " ",
+        Object.assign(document.createElement("a"), {
+          href: "price-impact-vs-slippage.html",
+          textContent: "Explore a worked example without a live quote →",
+        }),
+      );
   } finally {
     controls.forEach((x) => (x.disabled = false));
   }
@@ -269,3 +277,17 @@ el("copyLink").onclick = async () => {
     put("copyState", el("share").href);
   }
 };
+
+const nativeShare = el("nativeShare");
+if (nativeShare && typeof navigator.share === "function") {
+  nativeShare.hidden = false;
+  nativeShare.onclick = async () => {
+    const url = el("share").href;
+    try {
+      await navigator.share({ title: "Tide Tools · Solana mint check", url });
+    } catch (error) {
+      if (error.name !== "AbortError")
+        put("copyState", "Use Copy mint link instead.");
+    }
+  };
+}
