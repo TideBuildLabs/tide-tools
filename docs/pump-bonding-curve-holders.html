@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pump Bonding Curve or Whale? Solana Holder Guide | Tide Tools</title>
+    <meta
+      name="description"
+      content="Learn how a Pump bonding curve can appear as a large Solana token holder. Work through a sample with program reserves, shared accounts and unknown owners."
+    />
+    <link
+      rel="canonical"
+      href="https://tidebuildlabs.github.io/tide-tools/pump-bonding-curve-holders.html"
+    />
+    <meta
+      property="og:title"
+      content="Pump Bonding Curve or Whale? Solana Holder Guide | Tide Tools"
+    />
+    <meta
+      property="og:description"
+      content="Learn how a Pump bonding curve can appear as a large Solana token holder. Work through a sample with program reserves, shared accounts and unknown owners."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://tidebuildlabs.github.io/tide-tools/pump-bonding-curve-holders.html"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://tide-tools-events.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="tide.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="usage.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="tide.svg" alt="" width="37" height="37" />Tide Tools</a
+        >
+        <a href="solana-token-checker.html">Token checker</a
+        ><a href="./#install">CLI &amp; MCP</a
+        ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main class="fieldguide">
+      <article>
+        <a href="./">Tide Tools</a> / Field guides
+        <h1>Is the largest holder a Pump bonding curve?</h1>
+        <p class="lede">
+          A single account can hold most of a token’s supply while the launch
+          program controls the inventory. Check the authority before
+          interpreting the percentage.
+        </p>
+        <div class="links">
+          <a href="solana-token-checker.html">Check a Solana mint</a
+          ><a href="#example">See a worked example ↓</a>
+        </div>
+        <h2 id="example">Read a holder sample with 1,000 tokens</h2>
+        <p>
+          Imagine four token accounts. Two share an authority. The report groups
+          their balances and keeps the program reserve in the supply
+          denominator.
+        </p>
+        <table>
+          <caption>
+            Illustrative balances, grouped by authority
+          </caption>
+          <thead>
+            <tr>
+              <th>Authority</th>
+              <th>Tokens</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pump curve</td>
+              <td>800</td>
+              <td>80%</td>
+            </tr>
+            <tr>
+              <td>System account</td>
+              <td>70 + 50</td>
+              <td>12%</td>
+            </tr>
+            <tr>
+              <td>Unknown</td>
+              <td>80</td>
+              <td>8%</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The two smaller balances add up to 120 tokens. Their shared authority
+          triggers the 10% system-account warning. The 800 tokens remain visible
+          as curve inventory. The other 80 remain unclassified. There is no
+          evidence here that a single trader owns 80%.
+        </p>
+        <h2>How Tide checks the authority</h2>
+        <ol>
+          <li>
+            Start with up to eight large token accounts suggested by RugCheck.
+            The index can miss recent changes.
+          </li>
+          <li>
+            Read the candidate balances and mint supply together at one
+            confirmed slot. Group token accounts by their controlling authority.
+          </li>
+          <li>
+            Fetch those authorities separately. A Pump label requires the
+            expected program owner, a matching bonding curve header and a valid
+            completion flag. This second read can occur at a different slot.
+          </li>
+        </ol>
+        <p>
+          An unavailable authority stays unknown. A system account may be a
+          custodian. A shared delegate can have limited transfer permissions
+          across multiple accounts. None of these labels identifies a person.
+        </p>
+        <h2>What if the curve is complete?</h2>
+        <p>
+          The completion flag alone cannot confirm available liquidity. Check
+          for a current route at your intended size and compare it with a
+          smaller quote. A missing quote can reflect unavailable data or a
+          missing route. It cannot establish zero value.
+        </p>
+        <p>
+          For a different example,
+          <a href="bonk-report.html">open the BONK holder report</a> and request
+          current data. Compare the authority groups with the sampled total
+          before drawing conclusions about concentration.
+        </p>
+        <div class="links">
+          <a href="solana-token-checker.html">Inspect holder evidence</a
+          ><a href="solana-mcp-server.html">Run the MCP example →</a>
+        </div>
+      </article>
+      <p class="hint">
+        We count page views, completed checks and copied links. The counter
+        stores daily totals only. No analytics cookies, wallet addresses or
+        amounts. Do Not Track and Global Privacy Control disable counting.
+      </p>
+      <footer>
+        <a href="https://github.com/TideBuildLabs">Tide Build Labs</a
+        ><a href="https://github.com/TideBuildLabs/tide-tools/issues"
+          >Report an issue ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

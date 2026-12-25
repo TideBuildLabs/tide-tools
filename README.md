@@ -6,6 +6,8 @@
 
 What happens to your exit price if you sell ten times as much? Compare four sizes from a terminal or ask an MCP client to explain the difference. No wallet, account, API key or package installation required. Offline by default.
 
+[Set up the Solana MCP server](https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html) · [Distinguish a Pump curve from a large holder](https://tidebuildlabs.github.io/tide-tools/pump-bonding-curve-holders.html)
+
 ## Solana token risk checker and exit quotes
 
 [Check a public mint in the browser](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) or use the CLI with Node.js 22+. The example queries one wrapped SOL. Replace the address and the final quantity to check your own size. Omit the quantity for one token.

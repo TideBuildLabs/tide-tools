@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Solana MCP Server Setup and Exit Quotes | Tide Tools</title>
+    <meta
+      name="description"
+      content="Run a read-only Solana MCP server with Node.js or an MCP extension. Test an offline liquidity example, then request four quotes for a public mint."
+    />
+    <link
+      rel="canonical"
+      href="https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html"
+    />
+    <meta
+      property="og:title"
+      content="Solana MCP Server Setup and Exit Quotes | Tide Tools"
+    />
+    <meta
+      property="og:description"
+      content="Run a read-only Solana MCP server with Node.js or an MCP extension. Test an offline liquidity example, then request four quotes for a public mint."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://tide-tools-events.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="tide.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="usage.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="tide.svg" alt="" width="37" height="37" />Tide Tools</a
+        >
+        <a href="solana-token-checker.html">Token checker</a
+        ><a href="./#install">CLI &amp; MCP</a
+        ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main class="fieldguide">
+      <article>
+        <a href="./">Tide Tools</a> / Field guides
+        <h1>Set up a Solana MCP server</h1>
+        <p class="lede">
+          Start with a calculation you can verify by hand. Then switch to a
+          public mint when you need current quotes.
+        </p>
+        <div class="links">
+          <a
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools.mcpb"
+            >Get offline MCP extension ↓</a
+          ><a href="#online">Use live quotes ↓</a>
+        </div>
+        <h2>1. Connect a client</h2>
+        <p>
+          Open the offline .mcpb file in a client that supports desktop
+          extensions. Review the requested permissions. For a client that starts
+          a local process, install Node.js 22 or later and use this server entry
+          instead. The first run downloads the pinned CLI from GitHub.
+        </p>
+        <pre><code>{
+  "mcpServers": {
+    "tide": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--ignore-scripts",
+        "--package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz",
+        "tide-tools",
+        "mcp"
+      ]
+    }
+  }
+}</code></pre>
+        <h2>2. Verify the result offline</h2>
+        <p>
+          Ask your assistant to run this example. The calculation uses a
+          hypothetical constant product pool with a 0.25% fee. All inputs are
+          decimal strings.
+        </p>
+        <blockquote>
+          Call <code>exit_ladder</code> with base "1000", quote "60000" and size
+          "100". Show each sale independently and compare the proceeds with the
+          starting price of 60.
+        </blockquote>
+        <table>
+          <caption>
+            Proceeds rounded to two decimals, shortfall truncated to whole basis points
+          </caption>
+          <thead>
+            <tr>
+              <th>Sold</th>
+              <th>Received</th>
+              <th>Shortfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>10</td>
+              <td>592.59</td>
+              <td>1.23%</td>
+            </tr>
+            <tr>
+              <td>25</td>
+              <td>1,459.85</td>
+              <td>2.67%</td>
+            </tr>
+            <tr>
+              <td>50</td>
+              <td>2,850.34</td>
+              <td>4.98%</td>
+            </tr>
+            <tr>
+              <td>100</td>
+              <td>5,442.15</td>
+              <td>9.29%</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          At the starting price, 100 units would fetch 6,000. Selling changes
+          the reserves, so the model returns about 557.85 less. The gap includes
+          the fee. <a href="./">Change the reserves in the calculator</a> to see
+          the effect of depth.
+        </p>
+        <h2 id="online">3. Request a Solana token report</h2>
+        <p>
+          Install the
+          <a
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-online.mcpb"
+            >online extension</a
+          >
+          or insert <code>"--online",</code> immediately before
+          <code>"mcp"</code> in the arguments above. Restart the server. If only
+          two tools appear, check that the client loaded the online
+          configuration.
+        </p>
+        <blockquote>
+          Use <code>token_report</code> with mint
+          <code>So11111111111111111111111111111111111111112</code> and size "1".
+          Show the confirmed slot and the four wrapped SOL sale quotes
+          separately. Mark missing routes as unknown.
+        </blockquote>
+        <p>
+          Each quote is a separate estimate. Routes and timestamps can differ.
+          Wrapped SOL has special supply semantics, so it skips the holder
+          analysis. For other mints, read
+          <a href="pump-bonding-curve-holders.html"
+            >how the checker labels Pump reserves</a
+          >.
+        </p>
+        <h2>Where do the inputs go?</h2>
+        <p>
+          The offline tools run locally, but your AI client may send prompts and
+          results to its provider. Online mode also sends public addresses to
+          RPC and index services, and sale sizes to routing services. No wallet
+          connection, signing or broadcasting is supported. Never enter a
+          private key.
+        </p>
+        <div class="links">
+          <a href="solana-token-checker.html">Check a mint in the browser</a
+          ><a href="https://github.com/TideBuildLabs/tide-tools"
+            >Read the source ↗</a
+          >
+        </div>
+      </article>
+      <p class="hint">
+        We count page views, completed checks and copied links. The counter
+        stores daily totals only. No analytics cookies, wallet addresses or
+        amounts. Do Not Track and Global Privacy Control disable counting.
+      </p>
+      <footer>
+        <a href="https://github.com/TideBuildLabs">Tide Build Labs</a
+        ><a href="https://github.com/TideBuildLabs/tide-tools/issues"
+          >Report an issue ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

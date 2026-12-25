@@ -599,3 +599,73 @@ code {
   flex-wrap: wrap;
   margin: 26px 0;
 }
+.reading {
+  max-width: 770px;
+  margin: 32px auto;
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.fieldguide {
+  max-width: 760px;
+  padding-top: 36px;
+  overflow-wrap: anywhere;
+}
+.fieldguide h1 {
+  margin-top: 18px;
+}
+.fieldguide .lede {
+  font-size: 20px;
+}
+.fieldguide h2 {
+  margin: 38px 0 12px;
+  font-size: 26px;
+}
+.fieldguide article {
+  margin-bottom: 44px;
+  font-size: 17px;
+}
+.fieldguide li {
+  margin: 12px 0;
+}
+.fieldguide pre {
+  padding: 20px;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--ink);
+  color: white;
+  font: 14px/1.55 var(--mono);
+}
+.fieldguide blockquote {
+  margin: 20px 0;
+  padding: 18px;
+  border-left: 4px solid var(--blue);
+  background: white;
+}
+.fieldguide table {
+  width: 100%;
+  background: white;
+  font-size: clamp(14px, 3vw, 17px);
+  font-variant-numeric: tabular-nums;
+}
+.fieldguide table th,
+.fieldguide table td {
+  padding: 12px 8px;
+  text-align: right;
+  color: var(--ink);
+  white-space: normal;
+}
+.fieldguide table :is(th, td):first-child {
+  width: 39%;
+  text-align: left;
+}
+.fieldguide caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 0;
+}
+.fieldguide tbody tr {
+  cursor: auto;
+}
