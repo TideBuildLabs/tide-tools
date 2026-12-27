@@ -725,3 +725,35 @@ code {
 .poolCompare section + section div::before {
   width: 98.76%;
 }
+
+.mintRead {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #edf4ff;
+  font-size: 15px;
+}
+.mintRead small {
+  color: var(--muted);
+}
+.mintRead div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 8px 0;
+}
+.mintRead b {
+  margin-left: 4px;
+}
+.fieldguide .mintTable {
+  table-layout: auto;
+  font-family: inherit;
+}
+.fieldguide .mintTable :is(th, td):first-child {
+  width: auto;
+}
+.fieldguide .mintTable :is(th, td) {
+  padding: 12px 5px;
+}
+.mintTable a {
+  font-weight: 650;
+}

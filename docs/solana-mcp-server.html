@@ -168,6 +168,10 @@
             >how the checker labels Pump reserves</a
           >.
         </p>
+        <h2 id="controls">Check mint controls with MCP</h2>
+        <p>With the online extension enabled, paste this prompt into your MCP client.</p>
+        <blockquote>Call mint_flags with mint "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v". Show slot, mintAuthority and freezeAuthority. Leave missing data unknown.</blockquote>
+        <p><a href="solana-mint-freeze-authority.html">Compare mint and freeze authorities</a> for the USDC baseline. A true flag records a capability. It cannot establish whether any account is frozen. If the tool is missing, check that you loaded the online extension.</p>
         <h2>Where do the inputs go?</h2>
         <p>
           The offline tools run locally, but your AI client may send prompts and

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Solana Mint vs. Freeze Authority: Compare 6 Tokens | Tide Tools</title>
+    <meta
+      name="description"
+      content="Check BONK, JUP, JitoSOL, USDC, USDT and wrapped SOL at the same Solana slot. See which mints have freeze controls and repeat the check without a wallet."
+    />
+    <link
+      rel="canonical"
+      href="https://tidebuildlabs.github.io/tide-tools/solana-mint-freeze-authority.html"
+    />
+    <meta
+      property="og:title"
+      content="Solana Mint vs. Freeze Authority: Compare 6 Tokens | Tide Tools"
+    />
+    <meta
+      property="og:description"
+      content="Check BONK, JUP, JitoSOL, USDC, USDT and wrapped SOL at the same Solana slot. See which mints have freeze controls and repeat the check without a wallet."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://tidebuildlabs.github.io/tide-tools/solana-mint-freeze-authority.html"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://tide-tools-events.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="tide.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="usage.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="tide.svg" alt="" width="37" height="37" />Tide Tools</a
+        >
+        <a href="solana-token-checker.html">Token checker</a
+        ><a href="./#install">CLI &amp; MCP</a
+        ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main class="fieldguide">
+      <article>
+        <a href="./">Tide Tools</a> / Field guides
+        <h1>Which Solana tokens can freeze accounts?</h1>
+        <p class="lede">USDC and USDT had a freeze authority in this sample. JitoSOL had a mint authority only. These controls answer different questions.</p>
+        <table class="mintTable">
+          <caption>Confirmed mainnet snapshot · 2026-12-27 14:33 UTC · Slot 486631771<br>Choose a token to check its current controls and exit quotes.</caption>
+          <thead><tr><th>Token</th><th>Mint</th><th>Freeze</th><th>Decimals</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="bonk-report.html">BONK →</a></th><td>None</td><td>None</td><td>5</td></tr>
+            <tr><th scope="row"><a href="jitosol-report.html">JitoSOL →</a></th><td>Set</td><td>None</td><td>9</td></tr>
+            <tr><th scope="row"><a href="jup-report.html">JUP →</a></th><td>None</td><td>None</td><td>6</td></tr>
+            <tr><th scope="row"><a href="usdc-report.html">USDC →</a></th><td>Set</td><td>Set</td><td>6</td></tr>
+            <tr><th scope="row"><a href="usdt-report.html">USDT →</a></th><td>Set</td><td>Set</td><td>6</td></tr>
+            <tr><th scope="row"><a href="wsol-report.html">wSOL →</a></th><td>None</td><td>None</td><td>9</td></tr>
+          </tbody>
+        </table>
+        <p>“Set” means the mint listed an authority. “None” means the field was empty. These six examples are a fixed sample.</p>
+        <div class="links"><a href="solana-token-checker.html">Check another Solana mint →</a></div>
+        <h2>Can supply grow without a freeze authority?</h2>
+        <p>Yes. A mint authority can issue tokens. A freeze authority can restrict an individual token account. JitoSOL illustrates how one control can exist without the other. The two fields alone cannot tell you whether a particular account is frozen.</p>
+        <h2>Does an empty authority guarantee an exit?</h2>
+        <p>No. BONK and JUP both had empty fields. A large sale can still move the price, and an available route for a small amount can disappear at larger sizes. Compare <a href="price-impact-vs-slippage.html">two pools with the same price</a> to see why depth matters.</p>
+        <p>Wrapped SOL is a special case. Wrapping native SOL can create a wrapped balance even though the mint authority field is empty.</p>
+        <h2>Repeat the check</h2>
+        <p>The table comes from one confirmed Solana getMultipleAccounts read of six initialized SPL Token mints. Time comes from getBlockTime. Each row links to the exact public address. New requests can return a different slot.</p>
+        <p>In the <a href="solana-mcp-server.html#controls">online MCP extension</a>, try this with the USDC mint. The request sends only the public address to an RPC service.</p>
+        <blockquote>Run mint_flags with mint "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v". Return the slot and both authority flags. If the request fails, report unknown.</blockquote>
+      </article>
+      <p class="hint">
+        We count page views, completed checks and copied links. The counter
+        stores daily totals only. No analytics cookies, wallet addresses or
+        amounts. Do Not Track and Global Privacy Control disable counting.
+      </p>
+      <footer>
+        <a href="https://github.com/TideBuildLabs">Tide Build Labs</a
+        ><a href="https://github.com/TideBuildLabs/tide-tools/issues"
+          >Report an issue ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

@@ -10,6 +10,8 @@
 
 [Set up the Solana MCP server](https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html) · [Distinguish a Pump curve from a large holder](https://tidebuildlabs.github.io/tide-tools/pump-bonding-curve-holders.html)
 
+**Try a read-only MCP check.** [Compare six Solana mints](https://tidebuildlabs.github.io/tide-tools/solana-mint-freeze-authority.html) and [repeat the USDC check with mint_flags](https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html#controls). The [online MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-online.mcpb) sends the public mint to an RPC service. No wallet is required.
+
 ## Solana token risk checker and exit quotes
 
 [Check a public mint in the browser](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) or use the CLI with Node.js 22+. The example queries one wrapped SOL. Replace the address and the final quantity to check your own size. Omit the quantity for one token.
