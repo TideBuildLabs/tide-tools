@@ -773,3 +773,10 @@ code {
 #changes dt { color: var(--muted); margin-top: 12px; }
 #changes dd { margin: 2px 0; font: 600 15px/1.5 var(--mono); }
 #receiptResult[hidden], #savedChecks[hidden] { display: none; }
+
+#cardPreview { border-top: 1px solid var(--border); padding-top: 15px; }
+#cardPreview summary { color: var(--blue); font-weight: 650; cursor: pointer; }
+#cardPreview input { width: auto; accent-color: var(--blue); }
+#cardPreview canvas { display: block; width: min(100%, 680px); margin: 14px 0; border-radius: 14px; }
+#cardPreview button { padding: 10px 16px; border-radius: 10px; color: white; background: var(--blue); }
+#cardPreview p { font-size: 14px; }

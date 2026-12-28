@@ -91,6 +91,7 @@ el("lookup").onsubmit = async (e) => {
     el("result").hidden = false;
     count("report");
     offerHistory(data);
+    offerCard(data);
     put("progress", "Check complete. Quotes can be reused for five seconds.");
   } catch (err) {
     put("progress", err.message);
@@ -486,4 +487,83 @@ function offerHistory(data) {
         put("progress", "Saved locally. Recheck later using the same size.");
       } catch { put("progress","Could not save in browser storage."); }
     }));
+}
+
+// A new report always starts with a public-mint-only card. No remote renderer.
+function offerCard(data) {
+  el("cardPreview")?.remove();
+  const panel = document.createElement("details");
+  panel.id = "cardPreview";
+  const include = document.createElement("input");
+  include.type = "checkbox";
+  include.autocomplete = "off";
+  const label = item("label", "");
+  label.append(include, " Include my token amount and four exit estimates");
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 720;
+  canvas.setAttribute("role", "img");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const draw = () => {
+    const full = include.checked;
+    const description = [];
+    const write = (s,x,y,size,color="#ffffff",width=1060,weight=600) => {
+      ctx.font = weight + " " + size + "px system-ui, sans-serif";
+      ctx.fillStyle = color;
+      ctx.fillText(s,x,y,width);
+      description.push(s);
+    };
+    const mint = "#83f4db", light = "#c0d2ee";
+    ctx.fillStyle = "#0c203e";
+    ctx.fillRect(0,0,1200,720);
+    write("TIDE TOOLS   /   SOLANA",60,71,26,mint);
+    write("SLOT " + data.slot,805,71,24,light,330);
+    write(full ? "Exit quotes by sale size" : "Who controls this mint?",60,161,65);
+    write(data.mint,60,219,31,light);
+    ctx.fillStyle = "#18385e";
+    ctx.beginPath();
+    ctx.roundRect(60,252,1080,276,22);
+    ctx.fill();
+    if (full) {
+      write("Position: " + data.size + " tokens",92,304,29,mint,1000);
+      data.ladder.forEach((r,i) => {
+        const y = 358 + i * 46;
+        const quoted = r.status === "quoted";
+        write(r.pct + "%",92,y,26,light,120);
+        write(quoted ? r.estimated + " " + r.symbol : "No quote",245,y,28,"#fff",455);
+        if (quoted) write(r.provider + " · " + r.observedAt.slice(11,19) + " UTC",735,y,22,light,374);
+      });
+    } else {
+      const rows = [["Mint authority",data.mintAuthority ? "Set" : "None"],
+        ["Freeze authority",data.freezeAuthority ? "Set" : "None"],
+        ["Token program",data.program]];
+      rows.forEach(([key,value],i) => {
+        write(key,98,325+i*81,34,light,540);
+        write(value,695,325+i*81,36,"#fff",395);
+      });
+    }
+    write(full ? "Independent estimates. Rates and routes can change. No sale was executed."
+      : "These flags alone cannot establish token safety or account status.",60,588,26,light,1080,400);
+    write("tidebuildlabs.github.io/tide-tools",60,662,30,mint,600);
+    write(data.observedAt.slice(0,19).replace("T"," ")+" UTC",765,662,24,light,375);
+    canvas.setAttribute("aria-label",description.join(". "));
+  };
+  const download = button("Download PNG", () => {
+    draw();
+    canvas.toBlob(blob => {
+      if (!blob) return put("copyState", "Could not create image.");
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = "tide-solana-" + data.slot + ".png";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(href),60000);
+    });
+  });
+  include.onchange = draw;
+  panel.append(item("summary","Create a share card"),label,canvas,download,
+    item("p","Preview before sharing. The PNG is generated on this device. The mint link never includes your size."));
+  el("copyState").parentElement.after(panel);
+  draw();
 }
