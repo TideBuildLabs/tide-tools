@@ -757,3 +757,19 @@ code {
 .mintTable a {
   font-weight: 650;
 }
+
+#receipt, #receiptResult, #compareHistory, #savedChecks {
+  overflow-wrap: anywhere;
+  margin: 18px 0;
+}
+#receipt button, #compareHistory button, #savedChecks button {
+  border: 0;
+  border-radius: 10px;
+  background: var(--blue);
+  color: white;
+  padding: 11px 16px;
+}
+#receipt button:disabled { opacity: .6; }
+#changes dt { color: var(--muted); margin-top: 12px; }
+#changes dd { margin: 2px 0; font: 600 15px/1.5 var(--mono); }
+#receiptResult[hidden], #savedChecks[hidden] { display: none; }

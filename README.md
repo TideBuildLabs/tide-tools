@@ -4,6 +4,8 @@
 
 [Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools.mcpb)
 
+[Where did my SOL go?](https://tidebuildlabs.github.io/tide-tools/solana-transaction-checker.html) Inspect the fee payer’s SOL change and network fee from a public transaction signature.
+
 **[How much USDC could 100,000 BONK return?](https://tidebuildlabs.github.io/tide-tools/bonk-report.html#lookup)** Compare four sale sizes. Edit the amount and choose **Check token** to request estimates from public providers without connecting a wallet.
 
 **Try it in one click.** [Open the checker](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) and choose **Check 1 wrapped SOL** to compare four live quotes without connecting a wallet. The request sends public data to external providers.

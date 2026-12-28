@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Where Did My SOL Go? Solana Transaction Fee Checker | Tide Tools</title>
+    <meta name="description" content="Paste a Solana signature to reconcile fee payer balances, network fees, token movements and failed swaps. Read-only, no wallet connection." />
+    <link rel="canonical" href="https://tidebuildlabs.github.io/tide-tools/solana-transaction-checker.html" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://tide-tools-events.onrender.com https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <link rel="icon" href="tide.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="usage.js"></script>
+    <script type="module" src="checker.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="tide.svg" alt="" width="37" height="37" /> Tide Tools</a
+        ><a href="./">Calculator</a><a href="./#install">CLI &amp; MCP</a
+        ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main class="fieldguide">
+      <article>
+        <a href="solana-token-checker.html">← Token checker</a>
+        <h1>Where did my SOL go?</h1>
+        <p class="lede">Reconcile a single Solana transaction, including failed swaps. No wallet connection.</p>
+        <form id="receipt" autocomplete="off">
+          <label for="signature">Public transaction signature</label>
+          <div class="field"><input id="signature" required maxlength="88" spellcheck="false" autocapitalize="none" placeholder="Paste transaction ID" /></div>
+          <p class="hint">Only use a public signature. Never paste a seed phrase or private key. On request, PublicNode or Solana RPC receives the signature and your network address. This page counts anonymous views unless you opt out via DNT or GPC.</p>
+          <button id="inspect">Explain transaction →</button>
+        </form>
+        <p id="state" role="status"></p>
+        <section id="receiptResult" hidden class="sizes">
+          <h2 id="outcome"></h2>
+          <p id="diagnosis"></p>
+          <dl id="changes"></dl>
+          <p id="receiptSource" class="hint"></p>
+        </section>
+        <h2>Why can my balance differ from GMGN profit?</h2>
+        <p>The fee payer may be a sponsor. A wallet balance includes transfers, token account deposits and refunds. Trading profit needs cost basis and sale proceeds. One transaction cannot establish that profit.</p>
+        <p>For example, a wallet that falls by 0.21 SOL with a network fee of 0.002 SOL has a further net outflow of 0.208 SOL. That difference can include swap inputs. It is not automatically a platform fee.</p>
+        <h2>Can a failed swap cost SOL?</h2>
+        <p>A failed transaction recorded on chain can still incur a network fee. A missing record may indicate RPC trouble or an unconfirmed transaction. Never assume a swap failed just because this lookup returned nothing.</p>
+        <div class="links"><a href="solana-token-checker.html">Check a token before selling →</a></div>
+      </article>
+    </main>
+  </body>
+</html>

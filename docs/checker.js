@@ -7,6 +7,8 @@ const item = (tag, text) => {
   node.textContent = text;
   return node;
 };
+if (el("lookup")) initChecker();
+function initChecker() {
 const reset = () => {
   el("result").hidden = true;
   put("progress", "");
@@ -88,6 +90,7 @@ el("lookup").onsubmit = async (e) => {
     );
     el("result").hidden = false;
     count("report");
+    offerHistory(data);
     put("progress", "Check complete. Quotes can be reused for five seconds.");
   } catch (err) {
     put("progress", err.message);
@@ -290,4 +293,197 @@ if (nativeShare && typeof navigator.share === "function") {
         put("copyState", "Use Copy mint link instead.");
     }
   };
+}
+
+}
+
+import { rpc } from "./evidence.js";
+
+function decimal(units, places) {
+  const sign = units < 0n ? "-" : "";
+  const digits = String(units < 0n ? -units : units).padStart(places + 1, "0");
+  return sign + (places ? (digits.slice(0, -places) + "." +
+    digits.slice(-places)).replace(/\.?0+$/, "") : digits);
+}
+
+function inspectTransaction(tx, signature) {
+  const meta = tx?.meta, msg = tx?.transaction?.message;
+  const payer = msg?.accountKeys?.[0]?.pubkey;
+  const amounts = [meta?.preBalances?.[0], meta?.postBalances?.[0], meta?.fee];
+  if (!payer || tx.transaction.signatures?.[0] !== signature ||
+      !amounts.every(n => Number.isSafeInteger(n) && n >= 0) ||
+      !Number.isSafeInteger(tx.slot) || meta.err === undefined)
+    throw Error("Incomplete or mismatched transaction. Cannot reconcile.");
+  const [start, end, fee] = amounts.map(BigInt);
+  const fmt = n => decimal(n, 9) + " SOL";
+  const rows = [
+    ["Fee payer", payer],
+    ["Before", fmt(start)], ["After", fmt(end)],
+    ["Net change", fmt(end - start)],
+    ["Network fee including priority", fmt(fee)],
+    ["Change excluding network fee", fmt(end - start + fee)],
+  ];
+  let message = "Network fee is included in the net change. Platform fees and actual slippage cannot be isolated from the balance alone.";
+  if (meta.err !== null) {
+    const error = meta.err?.InstructionError;
+    const reason = error?.[1] ?? meta.err;
+    const known = { InsufficientFundsForFee: "Insufficient SOL for fees.",
+      BlockhashNotFound: "Blockhash unavailable or expired.",
+      ComputationalBudgetExceeded: "Compute budget exceeded.",
+      InsufficientFunds: "An instruction reported insufficient funds.",
+      AccountInUse: "Account already in use." };
+    message = (Array.isArray(error) ? "Instruction " + (error[0] + 1) + " failed. " : "") +
+      (typeof reason === "string" && Object.hasOwn(known, reason) ? known[reason] :
+       Number.isInteger(reason?.Custom) ? "Program-specific error " + reason.Custom + ". Check the program before interpreting it." :
+       "Exact cause unresolved. See the transaction log.");
+  } else {
+    const net = new Map();
+    for (const [list, sign] of [[meta.preTokenBalances, -1n], [meta.postTokenBalances, 1n]]) {
+      for (const b of list || []) {
+        if (b.owner !== payer) continue;
+        const { decimals, amount } = b.uiTokenAmount;
+        if (!Number.isInteger(decimals) || decimals < 0 || decimals > 255 || !/^\d{1,20}$/.test(amount))
+          throw Error("Incomplete token data.");
+        const v = net.get(b.mint) || { decimals, units: 0n };
+        if (v.decimals !== decimals) throw Error("Token decimals mismatch.");
+        v.units += sign * BigInt(amount);
+        net.set(b.mint, v);
+      }
+    }
+    for (const [mint, v] of net)
+      if (v.units) rows.push(["Token change · " + mint, decimal(v.units, v.decimals)]);
+    const instructions = [...(msg.instructions || []),
+      ...(meta.innerInstructions || []).flatMap(group => group.instructions || [])];
+    for (const ix of instructions) {
+      const p = ix.parsed, info = p?.info;
+      if (ix.program !== "system" || info?.source !== payer ||
+          !Number.isSafeInteger(info.lamports)) continue;
+      if (p.type === "createAccount" || p.type === "createAccountWithSeed")
+        rows.push(["Account funding · may include rent deposit", fmt(BigInt(info.lamports))]);
+      if (p.type === "transfer")
+        rows.push(["SOL transfer · " + info.destination, fmt(BigInt(info.lamports))]);
+    }
+    message += " Token changes cover reported fee-payer accounts only. Transfers and deposits are details, not extra deductions.";
+  }
+  return { rows, message, outcome: meta.err === null ? "Confirmed · Success" : "Confirmed · Failed" };
+}
+
+if (el("receipt")) {
+  el("signature").oninput = () => {
+    el("receiptResult").hidden = true;
+    put("state", "");
+  };
+  el("receipt").onsubmit = async event => {
+    event.preventDefault();
+    if (el("inspect").disabled) return;
+    el("receiptResult").hidden = true;
+    const sig = el("signature").value.trim();
+    if (!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(sig))
+      return put("state", "Enter a public Solana transaction signature.");
+    el("inspect").disabled = el("signature").disabled = true;
+    put("state", "Looking up confirmed transaction…");
+    try {
+      const {result, source} = await rpc("getTransaction", [sig,
+        { commitment: "confirmed", encoding: "jsonParsed", maxSupportedTransactionVersion: 1 }], 0);
+      const {rows, message, outcome} = inspectTransaction(result, sig);
+      put("outcome", outcome);
+      put("diagnosis", message);
+      el("changes").replaceChildren(...rows.flatMap(([k,v]) => [item("dt", k), item("dd", v)]));
+      put("receiptSource", source + " · Slot " + result.slot);
+      put("state", "");
+      el("receiptResult").hidden = false;
+    } catch {
+      put("state", "No verified result. Check the signature or retry later. The transaction may be pending or the provider unavailable.");
+    } finally {
+      el("inspect").disabled = el("signature").disabled = false;
+    }
+  };
+}
+
+const historyKey = "tide-tools:checks:1";
+function loadChecks() {
+  try {
+    const checks = JSON.parse(localStorage.getItem(historyKey));
+    return Array.isArray(checks) ? checks.filter(x =>
+      /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x?.mint) &&
+      /^\d{1,20}(\.\d{1,9})?$/.test(x.size) &&
+      ["SOL","USDC","wSOL"].includes(x.symbol) && Number.isFinite(Date.parse(x.time)) &&
+      /^\d{1,25}(\.\d{1,9})?$/.test(x.amount)).slice(0, 5) : [];
+  } catch { return []; }
+}
+function button(label, fn) {
+  const b = item("button", label);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
+}
+function showChecks() {
+  const panel = el("savedChecks");
+  const records = loadChecks().filter(x => !document.body.dataset.mint || document.body.dataset.mint === x.mint);
+  panel.replaceChildren();
+  panel.hidden = !records.length;
+  if (!records.length) return;
+  panel.append(item("h2","Saved on this browser"));
+  for (const x of records) {
+    const line = item("p", x.size + " · " + x.mint.slice(0, 6) + "…" + x.mint.slice(-5)
+      + " · " + x.time.slice(0, 10) + " ");
+    line.append(button("Load to recheck", () => {
+      if (el("check").disabled) return;
+      el("mint").value = x.mint;
+      el("quantity").value = x.size;
+      el("lookup").dispatchEvent(new Event("input"));
+      el("check").focus();
+      put("progress","Review the mint and size, then choose Check token.");
+    }));
+    panel.append(line);
+  }
+  panel.append(button("Clear all saved checks on this browser", () => {
+    try {
+      localStorage.removeItem(historyKey);
+      showChecks();
+      el("compareHistory")?.remove();
+    } catch { put("progress","Browser storage unavailable."); }
+  }));
+}
+if (el("lookup")) {
+  const panel = document.createElement("section");
+  panel.id = "savedChecks";
+  panel.className = "sizes";
+  el("result").before(panel);
+  showChecks();
+}
+function offerHistory(data) {
+  el("compareHistory")?.remove();
+  const section = document.createElement("section");
+  section.id = "compareHistory";
+  section.className = "sizes";
+  el("result").prepend(section);
+  const quote = data.exit;
+  const same = x => x.mint === data.mint && x.size === data.size;
+  const old = loadChecks().find(same);
+  if (quote.status !== "quoted") {
+    section.append(item("p", old ? "Recheck alert · No fresh full quote. Saved estimate retained. This does not establish a liquidity loss." :
+      "No full quote. Check individual sizes below. Never add independent estimates together."));
+    return;
+  }
+  const current = { mint: data.mint, size: data.size, amount: quote.estimated,
+    symbol: quote.symbol, time: quote.observedAt };
+  if (old && old.symbol === current.symbol && Date.parse(current.time) > Date.parse(old.time)) {
+    const units = value => BigInt(value.split(".")[0]) * 1000000000n +
+      BigInt((value.split(".")[1] || "").padEnd(9,"0"));
+    const delta = units(current.amount) - units(old.amount);
+    section.append(item("h2", delta < 0n ? "Recheck alert · Lower estimate" : "Since your saved check"),
+      item("p", decimal(delta, 9) + " " + current.symbol + " vs. " + old.amount + " on " +
+        old.time + ". Price and route changes can also affect proceeds."));
+  }
+  section.append(item("p","Keep up to five mint, amount and quote snapshots in this browser. Alerts run only when you check again."),
+    button(old ? "Replace baseline" : "Save baseline", () => {
+      if (Math.abs(Date.now() - Date.parse(current.time)) > 60000)
+        return put("progress","Quote expired. Run another check first.");
+      try {
+        localStorage.setItem(historyKey, JSON.stringify([current, ...loadChecks().filter(x => !same(x))].slice(0, 5)));
+        showChecks();
+        put("progress", "Saved locally. Recheck later using the same size.");
+      } catch { put("progress","Could not save in browser storage."); }
+    }));
 }
