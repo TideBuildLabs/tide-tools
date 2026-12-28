@@ -780,3 +780,31 @@ code {
 #cardPreview canvas { display: block; width: min(100%, 680px); margin: 14px 0; border-radius: 14px; }
 #cardPreview button { padding: 10px 16px; border-radius: 10px; color: white; background: var(--blue); }
 #cardPreview p { font-size: 14px; }
+
+#accountNav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+#accountNav a:first-child {
+  padding: 9px 15px;
+  color: white;
+  background: var(--blue);
+  border-radius: 10px;
+}
+@media (max-width: 850px) {
+  nav:has(#accountNav) { gap: 14px; }
+  nav:has(#accountNav) .github { display: none; }
+}
+@media (max-width: 630px) {
+  nav:has(#accountNav) {
+    flex-wrap: wrap;
+    padding: 12px 0;
+    height: auto;
+    row-gap: 10px;
+  }
+  nav:has(#accountNav) > a:not(.brand) { order: 2; }
+  #accountNav { gap: 10px; }
+  #accountNav a:first-child { padding: 8px 11px; }
+}
