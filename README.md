@@ -4,6 +4,8 @@
 
 [Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools.mcpb)
 
+**[How much USDC could 100,000 BONK return?](https://tidebuildlabs.github.io/tide-tools/bonk-report.html#lookup)** Compare four sale sizes. Edit the amount and choose **Check token** to request estimates from public providers without connecting a wallet.
+
 **Try it in one click.** [Open the checker](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) and choose **Check 1 wrapped SOL** to compare four live quotes without connecting a wallet. The request sends public data to external providers.
 
 **Prefer an offline example?** The same 100-token sale returns 5,442.15 in one hypothetical pool and 5,925.89 in another at the same starting price. [Reproduce the difference](https://tidebuildlabs.github.io/tide-tools/price-impact-vs-slippage.html) or [verify the online MCP extension in the official registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tidebuildlabs-lang%2Ftide-tools/versions/0.5.0).

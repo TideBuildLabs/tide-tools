@@ -108,7 +108,7 @@ function prefill() {
   const candidate = document.body.dataset.mint || location.hash.slice(1) || "";
   if (!el("check").disabled) {
     reset();
-    el("quantity").value = "1";
+    el("quantity").value = el("quantity").defaultValue;
     el("mint").value = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(candidate)
       ? candidate
       : "";
