@@ -1,5 +1,8 @@
 <img src="docs/tide.svg" width="56" alt="Tide Tools wave logo">
 
+[Open Tide Agent Hub](https://tidebuildlabs.github.io/tide-tools/hub.html) for the eight-network web checker, token reports, point accounts and Solana CLI / MCP setup. EVM checks are web-only.
+
+
 # Tide Tools · Solana CLI and MCP server
 
 [Check a Solana token](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Open the free calculator](https://tidebuildlabs.github.io/tide-tools/) · [Download the CLI](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz) · [Offline MCP extension](https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools.mcpb)

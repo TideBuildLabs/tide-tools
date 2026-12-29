@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Solana Token Risk Checker &amp; Exit Quote | Tide Tools</title>
+    <title>Token Risk Checker | Solana, Ethereum, Base &amp; BNB Chain | Tide Tools</title>
     <meta
       name="description"
-      content="Check a Solana mint address for mint and freeze authority, supply and Token-2022 controls. Estimate USDC proceeds for your sale size without connecting a wallet."
+      content="Check tokens on Solana, Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism and Avalanche. Inspect contract controls and get exit quotes on Solana."
     />
     <link
       rel="canonical"
@@ -14,11 +14,11 @@
     />
     <meta
       property="og:title"
-      content="Solana token risk checker · Tide Tools"
+      content="Token risk checker on 8 networks · Tide Tools"
     />
     <meta
       property="og:description"
-      content="Inspect mint controls and estimate proceeds for a specific token amount. No wallet required."
+      content="Read contract controls across eight networks and estimate Solana exits. No wallet required."
     />
     <meta property="og:type" content="website" />
     <meta
@@ -28,7 +28,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src https://tide-tools-events.onrender.com https://api.mainnet-beta.solana.com https://api.rugcheck.xyz https://api-v3.raydium.io https://solana-rpc.publicnode.com https://transaction-v1.raydium.io https://api.jup.ag; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; connect-src https://ethereum-rpc.publicnode.com https://bsc-rpc.publicnode.com https://base-rpc.publicnode.com https://arbitrum-one-rpc.publicnode.com https://polygon-bor-rpc.publicnode.com https://optimism-rpc.publicnode.com https://avalanche-c-chain-rpc.publicnode.com https://tide-tools-events.onrender.com https://api.mainnet-beta.solana.com https://api.rugcheck.xyz https://api-v3.raydium.io https://solana-rpc.publicnode.com https://transaction-v1.raydium.io https://api.jup.ag; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="tide.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
@@ -40,7 +40,7 @@
       <nav>
         <a class="brand" href="./"
           ><img src="tide.svg" alt="" width="37" height="37" /> Tide Tools</a
-        ><a href="./">Calculator</a><a href="#install">CLI &amp; MCP</a
+        ><a href="./">Calculator</a><a href="hub.html">Agent Hub</a
         ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
           >GitHub ↗</a
         >
@@ -53,14 +53,41 @@
     <main>
       <section class="intro">
         <div>
-          <h1>Solana token risk checker</h1>
+          <h1>Token risk checker</h1>
           <p>
-            Compare four exit sizes, inspect holder concentration and review
-            mint controls.
+            Select a network to inspect token controls. Compare exit sizes on Solana. <a href="#chain=ethereum&amp;address=0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9">Load AAVE on Ethereum →</a>
           </p>
         </div>
         <span class="badge"><i></i>Read-only · Mainnet</span>
       </section>
+      <div id="networkList" role="group" aria-label="Choose a mainnet"></div>
+      <p id="networkHint" role="status"></p>
+      <div id="contractPanel" hidden>
+        <section class="sizes">
+          <form id="contractForm" autocomplete="off">
+            <label id="contractLabel" for="contract">Contract address</label>
+            <div class="contractRow">
+              <div class="field"><input id="contract" maxlength="120" placeholder="0x…" required spellcheck="false" autocapitalize="none" /></div>
+              <button id="contractCheck" type="submit">Check contract →</button>
+            </div>
+          </form>
+          <div class="samples"><button type="button" id="example">Try an example →</button><button type="button" id="aave">Check AAVE →</button></div>
+          <p class="hint">Confirm the network. The same address can represent different tokens on different chains. A check sends this public address to PublicNode, which sees your IP. No wallet or signature needed.</p>
+          <p id="contractStatus" role="status"></p>
+        </section>
+        <section id="contractReport" hidden aria-live="polite">
+          <div class="sizes"><h2 id="contractTitle"></h2><p id="contractSource" class="hint"></p>
+            <ul id="contractFlags"></ul>
+            <dl id="contractFacts"></dl>
+          </div>
+        </section>
+        <section class="sizes">
+          <h2>What can this check tell me?</h2>
+          <p>These read-only calls check reported supply, ownership, pause state and standard ERC-1967 proxy slots. Unknown means the call was missing or unreadable. A zero address does not rule out other roles or upgrade mechanisms.</p>
+          <p>Contracts can return misleading data. This check cannot establish sellability, taxes, liquidity or safety. Exit estimates and holder analysis are available on Solana only.</p>
+        </section>
+      </div>
+      <div id="solanaPanel">
       <p><a href="solana-transaction-checker.html">Where did my SOL go? Check a transaction fee or failed swap →</a></p>
       <section class="sizes lookup">
         <form id="lookup" autocomplete="off">
@@ -248,8 +275,9 @@
           >Pump reserves and holder concentration</a
         >
       </p>
+      </div>
       <section id="install">
-        <h2>Check a token from a terminal or AI assistant</h2>
+        <h2>Check a Solana token from a terminal or AI assistant</h2>
         <p>
           Use Node.js 22+ and run
           <code>tide-tools --online token_report MINT 100</code> with your mint

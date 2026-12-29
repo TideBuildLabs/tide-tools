@@ -808,3 +808,37 @@ code {
   #accountNav { gap: 10px; }
   #accountNav a:first-child { padding: 8px 11px; }
 }
+#networkList {display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#networkList button {padding:10px 13px;border-radius:12px;border:1px solid var(--border);color:var(--ink);background:white;font-size:14px}
+#networkList button[aria-pressed=true],#contractCheck {background:var(--blue);color:white;border-color:var(--blue)}
+#networkHint,#contractStatus {color:var(--muted);font-size:14px}
+#contractCheck {padding:12px 18px;border-radius:10px;min-height:52px}
+#contractCheck:disabled {opacity:.6;cursor:wait}
+#contractLabel {margin-top:0}
+#contract {font-size:16px;width:100%;min-width:0}
+.contractRow {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+#contractPanel .sizes {margin:16px 0}
+#contractPanel p,#contractPanel dd {overflow-wrap:anywhere}
+#contractFacts {display:grid;grid-template-columns:minmax(180px,1fr) 2fr;gap:14px}
+#contractFacts dd {text-align:left;margin:0;font:14px/1.5 var(--mono)}
+#contractFlags {line-height:1.6;padding-left:20px}
+@media(max-width:680px){
+  #networkList button {font-size:13px;padding:9px 10px}
+  .contractRow,#contractFacts {grid-template-columns:minmax(0,1fr)}
+  #contractFacts {gap:6px}
+  #contractFacts dd {margin-bottom:10px}
+}
+.hubLead,.hubGrid section {padding:clamp(20px,4vw,32px);border-radius:20px}
+.hubLead {color:white;background:linear-gradient(116deg,#0a1c38,#183d82)}
+.hubLead p {color:#d2e3f8}
+.hubLead a {color:#84fbe3}
+.hubLead span,.hubGrid span {font:600 12px var(--mono);letter-spacing:.08em}
+.hub h2 {margin-top:14px}
+.chainLinks {display:flex;flex-wrap:wrap;gap:9px;margin:22px 0}
+.chainLinks a {border:1px solid #87abd9;border-radius:10px;color:white;padding:10px 14px;font-size:14px}
+.chainLinks a:hover {background:#86f6df;color:#102342}
+.hubGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;margin:16px 0}
+.hubGrid section {background:white;border:1px solid var(--border)}
+.hubGrid span {color:var(--muted)}
+.hubGrid a {display:block;margin-top:14px;font-size:15px}
+.hub code {overflow-wrap:anywhere}
