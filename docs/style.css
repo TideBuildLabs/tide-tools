@@ -842,3 +842,9 @@ code {
 .hubGrid span {color:var(--muted)}
 .hubGrid a {display:block;margin-top:14px;font-size:15px}
 .hub code {overflow-wrap:anywhere}
+
+.terminalLaunch{margin:22px 0;padding:clamp(24px,5vw,50px);border-radius:22px;background:radial-gradient(ellipse at top right,#12574e,transparent 65%),#0b1621;color:white}
+.terminalLaunch span{display:block;font:600 13px var(--mono);color:#67f1cc;letter-spacing:.08em;margin-bottom:16px}
+.terminalLaunch p{color:#c3d3df;max-width:610px}
+.terminalLaunch a{display:inline-block;margin:20px 16px 0 0;color:#78f4d3}
+.terminalLaunch a:first-of-type{padding:12px 17px;color:#0b2020;background:#67f1cc;border-radius:11px}
