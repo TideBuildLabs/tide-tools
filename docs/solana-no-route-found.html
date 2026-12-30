@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Why Can’t I Sell My Solana Token? No Route Found | Tide Tools</title>
+    <meta
+      name="description"
+      content="Troubleshoot a missing Solana swap route, low exit quote or failed swap. Compare four amounts and check transfer restrictions without connecting a wallet."
+    />
+    <link
+      rel="canonical"
+      href="https://tidebuildlabs.github.io/tide-tools/solana-no-route-found.html"
+    />
+    <meta
+      property="og:title"
+      content="Why can’t I sell my Solana token?"
+    />
+    <meta
+      property="og:description"
+      content="Choose the symptom you see and find the next read-only check."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://tidebuildlabs.github.io/tide-tools/solana-no-route-found.html"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://tide-tools-events.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="tide.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="usage.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="tide.svg" alt="" width="37" height="37" />Tide Tools</a
+        >
+        <a href="solana-token-checker.html">Token checker</a
+        ><a href="./#install">CLI &amp; MCP</a
+        ><a class="github" href="https://github.com/TideBuildLabs/tide-tools"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main class="fieldguide">
+      <article>
+        <a href="./">Tide Tools</a> / Solana swap troubleshooting
+        <h1>Why can’t I sell my Solana token?</h1>
+        <p class="lede">“No route found” means the service didn’t return a usable swap path for that request. That message alone can’t tell you whether transfers are blocked.</p>
+        <div class="links"><a href="solana-token-checker.html#lookup">Check a token mint →</a>
+          <a href="solana-transaction-checker.html">Inspect a failed swap →</a></div>
+        <p class="hint">No wallet connection or signature required. The tools send public inputs to data providers when you run a check.</p>
+        <h2>What did you see?</h2>
+        <div class="routeCases">
+          <details open>
+            <summary>No route at any size</summary>
+            <p>Confirm the mint address, network and amount. In the checker, compare the 10%, 25%, 50% and 100% rows. Look for a skipped check, an unavailable quote or a transfer restriction.</p>
+            <p>A provider outage or rate limit can leave every row blank. Try the wrapped SOL example as a control. If that also fails, treat the result as inconclusive.</p>
+            <a href="solana-token-checker.html#sol">Find the wrapped SOL example →</a>
+          </details>
+          <details>
+            <summary>A small amount gets a quote, but the full amount doesn’t</summary>
+            <p>Check that the full quantity is within the reported supply. A route available for a smaller amount may lack depth at a larger size. Quotes can also expire or come from different providers.</p>
+            <p>Multiplying a small quote by ten assumes the same unit price throughout. Each actual swap can change the pool reserves.</p>
+            <a href="price-impact-vs-slippage.html">Compare two pools at the same price →</a>
+          </details>
+          <details>
+            <summary>The token shows a freeze authority</summary>
+            <p>A freeze authority identifies a permission. It does not show whether your particular token account is frozen. A paused mint or a non-transferable token is a separate finding.</p>
+            <a href="solana-mint-freeze-authority.html">Read the authority flags →</a>
+          </details>
+          <details>
+            <summary>The swap failed after I submitted it</summary>
+            <p>Use the public transaction signature to check the recorded result and the fee payer’s balance change. A missing record can also mean the lookup failed. Never enter a seed phrase.</p>
+            <a href="solana-transaction-checker.html">Check the transaction receipt →</a>
+          </details>
+        </div>
+        <h2>How much difference can size make?</h2>
+        <p>In a hypothetical pool holding 1,000 tokens and 60,000 quote units, selling 10 tokens returns 592.59 units. Multiplying that result by ten suggests 5,925.89, using the unrounded output. A single 100-token sale from the same starting pool returns 5,442.15.</p>
+        <blockquote>The 483.74-unit gap measures the error in scaling up a small quote. It does not predict savings from splitting an order.</blockquote>
+        <p>Reproduce the four estimates offline with the <a href="./#install">Tide CLI</a> from the repository root.</p>
+        <pre><code>node cli.js exit_ladder 1000 60000 100</code></pre>
+        <p class="hint">Constant product model with a 0.25% pool fee. Excludes routing, network costs and transfer fees. A quote cannot guarantee execution or establish token safety.</p>
+        <div class="links"><a href="./#base">Change the pool reserves →</a><a href="solana-token-checker.html#lookup">Compare your own amount →</a></div>
+      </article>
+    </main>
+  </body>
+</html>

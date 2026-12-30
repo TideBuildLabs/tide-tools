@@ -848,3 +848,9 @@ code {
 .terminalLaunch p{color:#c3d3df;max-width:610px}
 .terminalLaunch a{display:inline-block;margin:20px 16px 0 0;color:#78f4d3}
 .terminalLaunch a:first-of-type{padding:12px 17px;color:#0b2020;background:#67f1cc;border-radius:11px}
+
+.routeCases details { background: white; border: 1px solid var(--border); border-radius: 14px; margin: 10px 0; padding: 16px 20px; }
+.routeCases summary { cursor: pointer; font-weight: 650; }
+.routeCases details[open] { border-color: #92b1ea; }
+.routeCases details[open] summary { color: var(--blue); }
+.routeCases p { margin: 12px 0; }
