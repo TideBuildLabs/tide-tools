@@ -98,6 +98,7 @@ el("lookup").onsubmit = async (e) => {
     count("report");
     offerHistory(data);
     offerCard(data);
+    shareReport(data,el("result"));
     put("progress", "Check complete. Quotes can be reused for five seconds.");
   } catch (err) {
     put("progress", err.message);
@@ -652,6 +653,7 @@ if(el("networkList")){
       el("contractFlags").replaceChildren(...(data.flags.length?data.flags:["No listed warning observed. Other controls may exist."]).map(x=>item("li",x)));
       put("contractTitle",data.name+" · Block "+data.block);
       put("contractSource",data.address+" · PublicNode · "+new Date(data.at).toISOString());
+      shareReport(data,el("contractReport").firstElementChild);
       el("contractReport").hidden=false;
       put("contractStatus","Contract read complete. Results may be cached for 30 seconds.");
       count("report");
@@ -661,4 +663,90 @@ if(el("networkList")){
       if(request===version)el("contractCheck").disabled=false;
     }
   };
+}
+
+// Share observations separately from the URL. Opening the link never requests a check.
+function shareReport(data, host) {
+  host.querySelector(".snapshot")?.remove();
+  const evm = Boolean(data.chain);
+  const network = evm ? networks[data.chain][1] : "Solana";
+  const address = evm ? data.address : data.mint;
+  const point = evm ? "Block " + data.block : "Slot " + data.slot;
+  const time = (evm ? new Date(data.at).toISOString() : data.observedAt).slice(0,19).replace("T"," ") + " UTC";
+  const url = evm ? "https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=" +
+    data.chain + "&address=" + address : data.shareUrl;
+  const state = value => value.startsWith("0x") ? "Set" : value;
+  const facts = data.facts;
+  const slots = evm ? ["implementation","admin","beacon"].map(k => state(facts["ERC-1967 " + k])) : [];
+  const rows = evm ? [
+    ["Owner",state(facts["Owner · owner()"])],
+    ["Paused",facts["Paused · paused()"]],
+    ["ERC-1967 slots",slots.includes("Set") ? "At least one set" : slots.includes("Unknown") ? "Unknown" : "All zero"]
+  ] : [
+    ["Mint authority",data.mintAuthority ? "Set" : "None"],
+    ["Freeze authority",data.freezeAuthority ? "Set" : "None"],
+    ["Token program",data.program]
+  ];
+  const title = "Tide Tools · " + network + " token controls";
+  const note = "Limited checks only. Safety and sellability remain unverified.";
+  const text = [title,address,point + " · " + time,...rows.map(r=>r.join(": ")),note].join("\n");
+  const panel = item("section","");
+  panel.className = "snapshot";
+  const status = item("p","");
+  status.setAttribute("role","status");
+  const actions = item("div","");
+  const copy = (label,value) => button(label,async()=>{
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = "Copied.";
+      count("copy");
+    } catch { status.textContent = value; }
+  });
+  actions.append(copy("Copy report",text+"\n"+url));
+  if(evm) actions.append(copy("Copy check link",url));
+  if(navigator.share) actions.append(button("Share report",async()=>{
+    try { await navigator.share({title,text,url}); }
+    catch(e) { if(e.name!=="AbortError") status.textContent="Use Copy report instead."; }
+  }));
+  panel.append(item("h3","Share this risk report"),item("p","The report includes public controls and check time. The link loads the token for a fresh check. No position size or wallet details."),actions,status);
+  if(evm) host.append(panel);
+  else host.querySelector(".reportGrid").after(panel);
+  if(!evm) return;
+  const canvas = document.createElement("canvas");
+  canvas.width=1200;
+  canvas.height=720;
+  canvas.setAttribute("role","img");
+  canvas.setAttribute("aria-label",text);
+  const ctx = canvas.getContext("2d");
+  if(!ctx) return;
+  const ink="#0c203e", green="#83f4db", muted="#c0d2ee";
+  function line(value,x,y,size,color="#fff",width=1080) {
+    ctx.font="600 "+size+"px system-ui, sans-serif";
+    ctx.fillStyle=color;
+    ctx.fillText(value,x,y,width);
+  }
+  ctx.fillStyle=ink;
+  ctx.fillRect(0,0,1200,720);
+  line("TIDE TOOLS   /   "+network.toUpperCase(),60,70,28,green,680);
+  line(point,780,70,25,muted,350);
+  line("Token controls",60,158,66);
+  line(address,60,216,33,muted);
+  ctx.fillStyle="#18385e";
+  ctx.fillRect(60,252,1080,276);
+  rows.forEach(([key,value],i)=>{
+    line(key,100,325+i*80,34,muted,480);
+    line(value,646,325+i*80,34,value==="Unknown" ? "#ffcf80" : "#fff",455);
+  });
+  line(note,60,594,28);
+  line("tidebuildlabs.github.io/tide-tools",60,663,28,green,635);
+  line(time,730,663,25,muted,410);
+  const preview = item("details","");
+  preview.append(item("summary","Preview share card"),canvas);
+  panel.append(preview);
+  actions.append(button("Download PNG",()=>{
+    const a=item("a","");
+    a.download="tide-"+data.chain+"-"+data.block+".png";
+    a.href=canvas.toDataURL("image/png");
+    a.click();
+  }));
 }

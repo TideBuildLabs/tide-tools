@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Token Risk Checker for 8 Networks | Tide Tools</title>
+    <title>Token Risk Checker & Shareable Reports on 8 Chains | Tide Tools</title>
     <meta
       name="description"
-      content="Check tokens on Solana, Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism and Avalanche. Inspect contract controls and get exit quotes on Solana."
+      content="Check tokens on Solana, Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism and Avalanche. Share control checks as text or PNG."
     />
     <link
       rel="canonical"
@@ -14,7 +14,7 @@
     />
     <meta
       property="og:title"
-      content="Token risk checker on 8 networks · Tide Tools"
+      content="Share a token risk report on 8 networks · Tide Tools"
     />
     <meta
       property="og:description"
@@ -55,11 +55,17 @@
         <div>
           <h1>Token risk checker for 8 networks</h1>
           <p>
-            Select a network to inspect token controls. Compare exit sizes on Solana. <a href="#chain=ethereum&amp;address=0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9">Load AAVE on Ethereum →</a>
+            Check a contract and share a timestamped report or PNG. Compare exit sizes on Solana. <a href="#chain=ethereum&amp;address=0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9">Load AAVE on Ethereum →</a>
           </p>
         </div>
         <span class="badge"><i></i>Read-only · Mainnet</span>
       </section>
+      <details class="reportGuide">
+        <summary>How do I check if a token can be paused or frozen?</summary>
+        <p>On Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism and Avalanche, check <code>paused()</code>, <code>owner()</code> and the ERC-1967 proxy slots. A “No” pause result describes that block. The contract may still support pausing later. Unknown means the call could not be verified.</p>
+        <p>On Solana, a freeze authority can freeze individual token accounts. A mint authority can issue more tokens. For an example, see the <a href="solana-mint-freeze-authority.html">mint and freeze authority guide</a>.</p>
+        <p>Choose Copy report to save the observed controls with their block or slot. Open the link and run the check again to compare. An image can be edited. Verify the address and network independently. These checks cannot rule out a honeypot.</p>
+      </details>
       <div id="networkList" role="group" aria-label="Choose a mainnet"></div>
       <p id="networkHint" role="status"></p>
       <div id="contractPanel" hidden>

@@ -854,3 +854,11 @@ code {
 .routeCases details[open] { border-color: #92b1ea; }
 .routeCases details[open] summary { color: var(--blue); }
 .routeCases p { margin: 12px 0; }
+
+.snapshot, .reportGuide { margin: 16px 0; padding: 18px; border: 1px solid var(--border); border-radius: 16px; overflow-wrap: anywhere; }
+.snapshot h3 { margin: 0; }
+.snapshot p, .reportGuide p { font-size: 15px; line-height: 1.55; white-space: pre-line; }
+.snapshot div { display: flex; flex-wrap: wrap; gap: 10px; }
+.snapshot button { padding: 11px 16px; background: var(--blue); color: white; border-radius: 10px; }
+.snapshot summary, .reportGuide summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+.snapshot canvas { display: block; width: min(100%,680px); margin-top: 12px; border-radius: 12px; }
