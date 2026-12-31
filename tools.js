@@ -1,3 +1,4 @@
+import { inspectToken, networks } from "./docs/evm.js";
 import { check, amount, scale, units, dec, ladder } from "./docs/model.js";
 import { accounts, legacy, token22, usdc, sol, report } from "./docs/report.js";
 const vaults = [
@@ -50,6 +51,14 @@ export function catalog(online = false) {
               },
             },
           ],
+          [
+            "evm_report",
+            "Check ERC-20 supply, owner, pause state and ERC-1967 slots at one block. Sends the public contract to PublicNode. No exit quotes or safety guarantees.",
+            {
+              chain: { type: "string", enum: Object.keys(networks) },
+              address: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" },
+            },
+          ],
         ]
       : []),
   ].map(([name, description, properties]) => ({
@@ -64,6 +73,7 @@ export function catalog(online = false) {
       destructiveHint: false,
       openWorldHint:
         name === "token_report" ||
+        name === "evm_report" ||
         name === "sol_depth" ||
         name === "mint_flags",
     },
@@ -85,8 +95,9 @@ export async function run(name, args, online = false) {
       check(
         Object.hasOwn(args, k) &&
           typeof args[k] === "string" &&
-          new RegExp(v.pattern).test(args[k]),
+          (v.enum ? v.enum.includes(args[k]) : new RegExp(v.pattern).test(args[k])),
       );
+  if (name === "evm_report") return inspectToken(args.chain, args.address);
   if (name === "token_report") return report(args.mint, args.size);
   if (name === "exit_ladder")
     return ladder(units(args.base), units(args.quote), units(args.size));

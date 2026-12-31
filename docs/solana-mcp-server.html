@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Solana MCP Server Setup and Exit Quotes | Tide Tools</title>
+    <title>Solana and EVM MCP Server Setup | Tide Tools</title>
     <meta
       name="description"
-      content="Run a read-only Solana MCP server with Node.js or an MCP extension. Test an offline liquidity example, then request four quotes for a public mint."
+      content="Check Solana mints and ERC-20 contracts across eight networks with a read-only MCP server. Includes Ethereum, Base and BNB Chain."
     />
     <link
       rel="canonical"
@@ -14,11 +14,11 @@
     />
     <meta
       property="og:title"
-      content="Solana MCP Server Setup and Exit Quotes | Tide Tools"
+      content="Solana and EVM MCP Server Setup | Tide Tools"
     />
     <meta
       property="og:description"
-      content="Run a read-only Solana MCP server with Node.js or an MCP extension. Test an offline liquidity example, then request four quotes for a public mint."
+      content="Check Solana mints and ERC-20 contracts across eight networks with a read-only MCP server. Includes Ethereum, Base and BNB Chain."
     />
     <meta property="og:type" content="article" />
     <meta
@@ -51,15 +51,19 @@
     <main class="fieldguide">
       <article>
         <a href="./">Tide Tools</a> / Field guides
-        <h1>Set up a Solana MCP server</h1>
-        <p>Looking for Ethereum, Base, BNB Chain, Arbitrum, Polygon, Optimism or Avalanche? <a href="hub.html">Open the eight-network web checker</a>. The v0.5.0 MCP server supports offline models and live Solana queries.</p>
+        <h1>Set up MCP for Solana and seven EVM networks</h1>
+        <p>Install the <a href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.6.0/tide-tools-online.mcpb">online extension</a> for live data or <a href="hub.html">try the browser checker</a>.</p>
+        <h2>Try AAVE on Ethereum</h2>
+        <p>Ask your assistant to call <code>evm_report</code> with these arguments.</p>
+        <pre><code>{"chain":"ethereum","address":"0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"}</code></pre>
+        <p>Use ethereum, base, bsc, arbitrum-one, polygon-bor, optimism or avalanche-c-chain. PublicNode receives the contract address. Check the reported block, supply, owner, pause status and proxy slots. Unknown fields cannot rule out restrictions. Exit quotes are available for Solana only.</p>
         <p class="lede">
           Start with a calculation you can verify by hand. Then switch to a
           public mint when you need current quotes.
         </p>
         <div class="links">
           <a
-            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools.mcpb"
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.6.0/tide-tools.mcpb"
             >Get offline MCP extension ↓</a
           ><a href="#online">Use live quotes ↓</a>
         </div>
@@ -67,7 +71,7 @@
           Verify the online extension and its SHA-256 checksum in the
           <a
             href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tidebuildlabs-lang%2Ftide-tools/versions/0.5.0"
-            >official MCP Registry entry for Tide Tools v0.5.0</a
+            >previous MCP Registry entry for v0.5.0</a
           >.
         </p>
         <h2>1. Connect a client</h2>
@@ -84,7 +88,7 @@
       "args": [
         "--yes",
         "--ignore-scripts",
-        "--package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-0.5.0.tgz",
+        "--package=https://github.com/TideBuildLabs/tide-tools/releases/download/v0.6.0/tide-tools-0.6.0.tgz",
         "tide-tools",
         "mcp"
       ]
@@ -147,7 +151,7 @@
         <p>
           Install the
           <a
-            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.5.0/tide-tools-online.mcpb"
+            href="https://github.com/TideBuildLabs/tide-tools/releases/download/v0.6.0/tide-tools-online.mcpb"
             >online extension</a
           >
           or insert <code>"--online",</code> immediately before

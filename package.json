@@ -1,7 +1,7 @@
 {
   "name": "tide-tools",
-  "version": "0.5.0",
-  "description": "Read-only Solana research tools for terminals and MCP clients",
+  "version": "0.6.0",
+  "description": "Read-only Solana and EVM token checks across eight networks for terminals and MCP clients",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
@@ -18,7 +18,8 @@
     "tools.js",
     "docs/model.js",
     "docs/report.js",
-    "docs/evidence.js"
+    "docs/evidence.js",
+    "docs/evm.js"
   ],
   "homepage": "https://tidebuildlabs.github.io/tide-tools/",
   "repository": {
@@ -31,7 +32,8 @@
     "cli",
     "token-2022",
     "liquidity",
-    "pump-fun"
+    "pump-fun",
+    "evm"
   ],
   "mcpName": "io.github.tidebuildlabs-lang/tide-tools",
   "publishConfig": {

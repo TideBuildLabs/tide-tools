@@ -74,6 +74,7 @@ else if (cmd === "mcp") {
             t.name +
             " " +
             t.inputSchema.required.join(" ") +
+            (t.name === "evm_report" ? " (" + t.inputSchema.properties.chain.enum.join("|") + ")" : "") +
             (t.name === "token_report" ? " [size]" : ""),
         )
         .join("\n"),

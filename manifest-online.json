@@ -2,12 +2,12 @@
   "manifest_version": "0.3",
   "name": "tide-tools-online",
   "display_name": "Tide Tools \u00b7 Online",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": {
     "name": "Tide Build Labs",
     "url": "https://github.com/TideBuildLabs"
   },
-  "description": "Four independent exit quotes, sampled holder controls, creator activity, LP burn and a mint-only link. Sends addresses to PublicNode or Solana RPC, RugCheck and Raydium. Quote sizes go to Raydium and possibly Jupiter.",
+  "description": "Read Solana mint data and quotes or check contracts on seven EVM chains. EVM addresses go to PublicNode. Solana queries may reach Solana RPC, PublicNode, RugCheck, Raydium and Jupiter.",
   "homepage": "https://tidebuildlabs.github.io/tide-tools/",
   "license": "Apache-2.0",
   "server": {
@@ -42,6 +42,10 @@
     {
       "name": "mint_flags",
       "description": "Check mint and freeze authority."
+    },
+    {
+      "name": "evm_report",
+      "description": "Check ERC-20 supply, owner, pause state and ERC-1967 slots at one block. Sends the public contract to PublicNode. No exit quotes or safety guarantees."
     }
   ],
   "compatibility": {

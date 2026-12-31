@@ -452,3 +452,61 @@ test("history reads version one and keeps creator co-signatures distinct", async
   const h = await history("signer", "first", ["token"], Boolean);
   assert.equal(h.otherMints[0].address, "second");
 });
+
+import { inspectToken, networks } from "./docs/evm.js";
+const address = networks.ethereum[2];
+const word = n => "0x" + BigInt(n).toString(16).padStart(64, "0");
+function fixture(chain, results, chainId = networks[chain][0]) {
+  return async (url, payload) => {
+    assert.equal(url, "https://" + chain + "-rpc.publicnode.com");
+    const first = payload.length === 2;
+    if (!first) {
+      assert.equal(payload.length, 8);
+      for (const call of payload) assert.equal(call.params.at(-1), "0xabc");
+    }
+    const values = first ? ["0x" + chainId.toString(16), "0xabc"] : results;
+    return values.map((result,id)=>({result,id,jsonrpc:"2.0"})).reverse();
+  };
+}
+test("EVM snapshots use one block and exact supply on all seven networks", async () => {
+  assert.equal(Object.keys(networks).length,7);
+  for (const chain of Object.keys(networks)) {
+    const send = fixture(chain, ["0x60",word(10n**36n+1n),word(18),word(0),word(1),word(2),word(0),word(0)]);
+    const r = await inspectToken(chain,address,send);
+    assert.equal(r.block,"2748");
+    assert.equal(r.facts["Total supply"],"1000000000000000000.000000000000000001");
+    assert.equal(r.facts["Paused · paused()"],"Yes");
+    assert.equal(r.flags.length,2);
+  }
+});
+test("reject wrong chain, empty code, duplicate IDs and malformed decimals",async()=>{
+  for(const send of [
+    fixture("ethereum",[],56),
+    fixture("ethereum",["0x",word(1),word(1)]),
+    fixture("ethereum",["0x60",word(1),word(256)]),
+    async (...args)=>{const rows=await fixture("ethereum",[])(...args);return [...rows,rows[0]]},
+  ]) await assert.rejects(inspectToken("ethereum",address,send));
+  const r = await inspectToken("ethereum",address,fixture("ethereum",["0x60",word(1),word(0),null,word(2)]));
+  assert.equal(r.facts["Paused · paused()"],"Unknown");
+  assert.equal(r.facts["Owner · owner()"],"Unknown");
+  assert.match(r.flags[0],/Unknown/);
+});
+test("online opt-in, coalescing and provider-specific cooldown",async t=>{
+  let requests=0;
+  t.mock.method(globalThis,"fetch",async(url,opts)=>{
+    requests++;
+    if(url.includes("bsc-")) return new Response("",{status:429});
+    const rows=await fixture("base",["0x60",word(2),word(0)])(url,JSON.parse(opts.body));
+    return Response.json(rows);
+  });
+  const args={chain:"base",address};
+  await assert.rejects(run("evm_report",args,false));
+  await assert.rejects(run("evm_report",{...args,chain:"__proto__"},true));
+  await assert.rejects(run("evm_report",{...args,address:"0x00"},true));
+  assert.equal(requests,0);
+  for(let i=0;i<2;i++) await assert.rejects(run("evm_report",{chain:"bsc",address},true));
+  assert.equal(requests,1);
+  await Promise.all([1,2].map(()=>run("evm_report",args,true)));
+  await run("evm_report",args,true);
+  assert.equal(requests,3);
+});

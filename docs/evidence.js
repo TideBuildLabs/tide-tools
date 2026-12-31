@@ -44,7 +44,7 @@ export async function read(url, body, timeout = 8000) {
   }
   if (!r.ok) throw Error("Provider unavailable");
   const json = await r.json();
-  if ([-32029, 429].includes(json?.error?.code))
+  if ((Array.isArray(json) ? json : [json]).some(row => [-32029, 429].includes(row?.error?.code)))
     cooldowns.set(host, Date.now() + 30000);
   return json;
 }
