@@ -1,8 +1,18 @@
 <img src="docs/tide.svg" width="56" alt="Tide Tools wave logo">
 
-# Tide Tools · Solana CLI and MCP server
+# Tide Tools · Token checks and paper trading across 8 networks
 
-[Check a token without connecting a wallet](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) · [Install the CLI or MCP server](https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html)
+[Choose a network](https://tidebuildlabs.github.io/tide-tools/hub.html) · [Explore markets and paper trading](https://tide-solana-preview.onrender.com/desk) · [Install the CLI or MCP server](https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html)
+
+Inspect a public token address without connecting a wallet. Compare DEX pools, explore new listings and test simulated strategies in the trading desk.
+
+| Where | What you can check |
+| --- | --- |
+| [Ethereum](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=ethereum) · [Base](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=base) · [BNB Chain](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=bsc) · [Arbitrum](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=arbitrum-one) · [Polygon](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=polygon-bor) · [Optimism](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=optimism) · [Avalanche](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=avalanche-c-chain) | Browser checks for reported supply, ownership, pause state and standard proxy slots at a specific block. Missing fields stay unknown. |
+| [Solana](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) | Mint controls, sampled holder concentration and available quotes for four sale sizes. |
+| CLI and MCP v0.5.0 | Offline price impact models for any pair of reserves. Optional live queries cover Solana only. |
+
+**Try an EVM example.** [Load AAVE on Ethereum](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html#chain=ethereum&address=0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9), verify the network and select **Check contract**. This reads token controls. It cannot assess a lending position or guarantee a sale.
 
 **[Why can’t I sell my Solana token?](https://tidebuildlabs.github.io/tide-tools/solana-no-route-found.html)** Start with the symptom. Check missing routes, transfer controls or a failed swap. Compare quotes for 10%, 25%, 50% and 100% of your amount.
 
