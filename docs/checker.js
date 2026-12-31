@@ -153,6 +153,19 @@ function renderEvidence(data) {
           "."
       : "Comparison unavailable without both the small and full quote.",
   );
+  if (!q && data.ladder.some(row => row.status === "unavailable")) {
+    const sizes = data.ladder.filter(row => row.status === "quoted").map(row => row.pct + "%");
+    const fullMissing = data.ladder.some(row => row.pct === 100 && row.status === "unavailable");
+    const message = !sizes.length
+      ? "No verified quotes. A provider limit or network error can also cause this."
+      : "Quotes returned for " + sizes.join(", ") + ". " +
+        (fullMissing ? "No 100% quote. Do not scale up a smaller estimate."
+          : "Check the missing rows before comparing sizes.");
+    put("difference", message);
+    const help = item("a", "Troubleshoot missing quotes →");
+    help.href = "solana-no-route-found.html";
+    el("difference").append(" ", help);
+  }
   el("quotes").replaceChildren(
     ...data.ladder.map((row) => {
       const tr = item("tr", "");
