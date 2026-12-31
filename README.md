@@ -32,7 +32,7 @@ The model returns 592.59 quote units for 10 tokens and 5,442.15 for 100. [Change
 
 **Try it in one click.** [Open the checker](https://tidebuildlabs.github.io/tide-tools/solana-token-checker.html) and choose **Check 1 wrapped SOL** to compare four live quotes without connecting a wallet. The request sends public data to external providers.
 
-**Prefer an offline example?** The same 100-token sale returns 5,442.15 in one hypothetical pool and 5,925.89 in another at the same starting price. [Reproduce the difference](https://tidebuildlabs.github.io/tide-tools/price-impact-vs-slippage.html) or [view the previous v0.5.0 registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tidebuildlabs-lang%2Ftide-tools/versions/0.5.0).
+**Prefer an offline example?** The same 100-token sale returns 5,442.15 in one hypothetical pool and 5,925.89 in another at the same starting price. [Reproduce the difference](https://tidebuildlabs.github.io/tide-tools/price-impact-vs-slippage.html) or [verify the v0.6.0 online MCP extension in the official registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tidebuildlabs-lang%2Ftide-tools/versions/0.6.0).
 
 [Set up the Solana MCP server](https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html) · [Distinguish a Pump curve from a large holder](https://tidebuildlabs.github.io/tide-tools/pump-bonding-curve-holders.html)
 
