@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://tide-tools-events.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Tide Agent Hub | Token checks and paper trading on 8 networks</title>
-  <meta name="description" content="Open a token checker on eight networks, inspect AAVE on Ethereum, estimate Solana exits or set up Tide's read-only MCP tools.">
+  <title>Token Risk Checks on 8 Chains | AAVE Example · Tide Agent Hub</title>
+  <meta name="description" content="Check AAVE on Ethereum, learn why total supply differs from liquidity and share a token report. Explore eight networks without connecting a wallet.">
+  <meta property="og:title" content="How much AAVE can you sell? Supply vs. liquidity">
+  <meta property="og:description" content="Read the Ethereum contract, then see why two pools can give different results for the same sale size.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tidebuildlabs.github.io/tide-tools/hub.html">
   <link rel="canonical" href="https://tidebuildlabs.github.io/tide-tools/hub.html">
   <link rel="icon" href="tide.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -34,8 +38,11 @@
       <a href="solana-token-checker.html#chain=optimism">Optimism</a>
       <a href="solana-token-checker.html#chain=avalanche-c-chain">Avalanche</a>
     </div>
+    <h2>How much AAVE can you sell?</h2>
+    <p>Ethereum’s AAVE contract reports total supply. That figure includes tokens outside trading pools. To assess a sale, you need a quote for the amount you want to sell and the route you plan to use.</p>
     <a href="solana-token-checker.html#chain=ethereum&amp;address=0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9">Load the Ethereum AAVE token →</a>
-    <p>Token controls only. Aave lending positions and liquidation risk are outside this check.</p>
+    <p>Select Check on Ethereum to read supply and contract controls at one block. Tide does not quote AAVE sales or assess Aave lending positions.</p>
+    <p><a href="price-impact-vs-slippage.html">Compare two example pools at the same price →</a> See how depth changes the estimated proceeds in a hypothetical trade.</p>
   </section>
   <div class="hubGrid">
     <section><span>02 / SOLANA</span><h2>Estimate an exit</h2>
