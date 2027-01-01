@@ -862,3 +862,25 @@ code {
 .snapshot button { padding: 11px 16px; background: var(--blue); color: white; border-radius: 10px; }
 .snapshot summary, .reportGuide summary { cursor: pointer; color: var(--blue); font-weight: 650; }
 .snapshot canvas { display: block; width: min(100%,680px); margin-top: 12px; border-radius: 12px; }
+
+.plans { padding: 48px 0; }
+.planHeading { max-width: 740px; margin-bottom: 30px; }
+.plans small { font: bold 12px var(--mono); letter-spacing: .07em; color: var(--blue); }
+.planHeading h1 { font-size: clamp(36px,5vw,60px); line-height: 1.05; margin: 15px 0; letter-spacing: -.045em; }
+.planHeading p, .planNote, .planInfo p { color: var(--muted); }
+.planGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.planGrid section, .planInfo { padding: clamp(20px,2.4vw,32px); background: white; border-radius: 22px; border: 1px solid var(--border); }
+.planGrid section { display: flex; flex-direction: column; }
+.plans h2 { margin: 14px 0 6px; }
+.planGrid h2 { font-size: 25px; }
+.planGrid p { margin: 0; }
+.planGrid strong { font-size: 38px; letter-spacing: -.04em; }
+.planGrid ul { padding: 16px 0 12px 20px; border-top: 1px solid #a6bada55; }
+.planGrid li { margin-bottom: 10px; font-size: 15px; }
+.planGrid a { margin-top: auto; padding: 13px; background: #edf3ff; border-radius: 12px; text-align: center; }
+.planGrid .proOffer { background: linear-gradient(145deg,#0c203e,#174878); color: white; }
+.proOffer small { color: var(--mint); }
+.proOffer a { background: var(--mint); color: #102342; }
+.planNote { font-size: 14px; margin: 20px 0 32px; }
+.planInfo summary { cursor: pointer; color: var(--blue); }
+@media(max-width:800px){.planGrid { grid-template-columns: 1fr; } .plans { padding: 24px 0; }}

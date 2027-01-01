@@ -711,7 +711,16 @@ function shareReport(data, host) {
   panel.append(item("h3","Share this risk report"),item("p","The report includes public controls and check time. The link loads the token for a fresh check. No position size or wallet details."),actions,status);
   if(evm) host.append(panel);
   else host.querySelector(".reportGrid").after(panel);
-  if(!evm) return;
+  const plans=item("a","Compare monitoring plans →");
+  plans.href="pricing.html";
+  if(!evm){
+    const watch=item("a","Monitor this Solana mint →");
+    watch.href="https://tide-solana-preview.onrender.com/points#watch="+data.mint;
+    watch.referrerPolicy="no-referrer";
+    panel.append(watch," · ",plans);
+    return;
+  }
+  panel.append(plans);
   const canvas = document.createElement("canvas");
   canvas.width=1200;
   canvas.height=720;
