@@ -1,5 +1,42 @@
 // No identifiers, mint addresses, quantities, page URLs or referrers.
-const endpoint = "https://tide-tools-events.onrender.com";
+const automated = navigator.webdriver === true;
+const flag = "tide.tools.test";
+function testMode() {
+  const url = new URL(location.href);
+  const mode = url.searchParams.get("tideTest");
+  let enabled = mode === "1";
+  try {
+    if (mode === "1") localStorage.setItem(flag, "1");
+    else if (mode === "0") localStorage.removeItem(flag);
+    enabled = localStorage.getItem(flag) === "1";
+  } catch { /* Storage can be disabled. */ }
+  if (mode !== null) {
+    url.searchParams.delete("tideTest");
+    history.replaceState(history.state, "", url);
+  }
+  return enabled;
+}
+const manual = testMode();
+if (manual) {
+  const notice = document.createElement("aside");
+  notice.setAttribute("role", "status");
+  notice.append("Test mode · Excluded from regular counts. ");
+  const exit = document.createElement("button");
+  exit.type = "button";
+  exit.textContent = "Exit test mode";
+  exit.onclick = () => {
+    try { localStorage.removeItem(flag); } catch {}
+    notice.textContent = "Test mode ends on your next page load.";
+  };
+  notice.append(exit);
+  document.body.prepend(notice);
+}
+function testing() {
+  if (automated || manual) return true;
+  try { return localStorage.getItem(flag) === "1"; } catch { return false; }
+}
+const regularEndpoint = "https://tide-tools-events.onrender.com/count/";
+const testEndpoint = "https://tide-solana-preview.onrender.com/test-count/";
 // Defer only events known to be unsent, in memory on this page.
 const offline = [];
 globalThis.addEventListener?.("online", () => {
@@ -8,7 +45,6 @@ globalThis.addEventListener?.("online", () => {
 });
 export function count(event) {
   if (
-    !endpoint ||
     location.origin !== "https://tidebuildlabs.github.io" ||
     navigator.globalPrivacyControl ||
     navigator.doNotTrack === "1" ||
@@ -19,7 +55,7 @@ export function count(event) {
     if (offline.length < 12) offline.push({ event, at: Date.now() });
     return;
   }
-  void fetch(endpoint + "/count/" + event, {
+  void fetch((testing() ? testEndpoint : regularEndpoint) + event, {
     method: "POST",
     credentials: "omit",
     cache: "no-store",
