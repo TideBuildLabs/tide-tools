@@ -2,6 +2,8 @@
 
 # Tide Tools · Token checks and paper trading across 8 networks
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tidebuildlabs-tide-tools-d0b329c7/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tidebuildlabs-tide-tools-d0b329c7)
+
 [Choose a network](https://tidebuildlabs.github.io/tide-tools/hub.html) · [Explore markets and paper trading](https://tide-solana-preview.onrender.com/desk) · [Install the CLI or MCP server](https://tidebuildlabs.github.io/tide-tools/solana-mcp-server.html)
 
 Inspect a public token address without connecting a wallet. Compare DEX pools, explore new listings and test simulated strategies in the trading desk.
